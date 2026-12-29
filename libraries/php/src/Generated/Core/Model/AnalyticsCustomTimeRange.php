@@ -13,7 +13,7 @@ class AnalyticsCustomTimeRange
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The end of the range, as an ISO 8601 timestamp. Truncated to the second.
+     * The last moment of the range, as an ISO 8601 timestamp. It is included: a range that ends at midnight also reads the first second of the next day, and draws that day. To end with a whole day, send its last second, such as `2026-03-31T23:59:59Z`. Truncated to the second.
      *
      * @var string
      */
@@ -31,7 +31,7 @@ class AnalyticsCustomTimeRange
      */
     protected $start;
     /**
-     * The end of the range, as an ISO 8601 timestamp. Truncated to the second.
+     * The last moment of the range, as an ISO 8601 timestamp. It is included: a range that ends at midnight also reads the first second of the next day, and draws that day. To end with a whole day, send its last second, such as `2026-03-31T23:59:59Z`. Truncated to the second.
      *
      * @return string
      */
@@ -40,7 +40,7 @@ class AnalyticsCustomTimeRange
         return $this->end;
     }
     /**
-     * The end of the range, as an ISO 8601 timestamp. Truncated to the second.
+     * The last moment of the range, as an ISO 8601 timestamp. It is included: a range that ends at midnight also reads the first second of the next day, and draws that day. To end with a whole day, send its last second, such as `2026-03-31T23:59:59Z`. Truncated to the second.
      *
      * @param string $end
      *

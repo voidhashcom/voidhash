@@ -1,0 +1,42 @@
+What the ad platforms report beside what Voidhash measured, for one Pixel, app or website, and what
+keeps the two from agreeing.
+
+Platform actions are counted by the day of the ad and can include conversions the platform
+estimated. Optimization results are part of those actions. Measured people are counted by the day an
+ad brought them in. A "-" is a number that is not known, never zero.
+
+The period is the last 28 complete days unless --last or --from says otherwise.
+
+Usage:
+  voidhash ads report measurement [flags]
+
+Flags:
+      --app <app>            The app to act on: its id, slug, organization/slug or name (default:
+                             this directory's app, then your default app)
+      --app-id <app-id>      Only ads that promote this app: its bundle id, package name or App
+                             Store id; repeat for each (can be repeated)
+      --currency <code>      ISO 4217 code money is reported in (default: the ad accounts' currency)
+      --from <day>           First day to report on, YYYY-MM-DD (instead of --last)
+  -h, --help                 Show help for this command
+      --host <host>          Only ads that lead to this host, such as shop.example.com, without its
+                             subdomains; repeat for each (can be repeated)
+      --json                 Print the API report as JSON, for scripts
+      --last <span>          The complete days before today to report on: a span such as 7d, 4w, 3m
+                             or 1y (default: 28d)
+      --pixel-id <pixel-id>  Only ads that promote this Meta Pixel id; repeat for each (can be
+                             repeated)
+      --provider <provider>  Only revenue of this payment provider (its slug, name or id); it never
+                             narrows spend; repeat for each (can be repeated)
+      --scope <scope>        A saved scope (its name or id) instead of filters
+      --timezone <zone>      IANA time zone days are cut in (default: the ad accounts' time zone)
+      --to <day>             Last day to report on, YYYY-MM-DD (default: today; with --from)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads report measurement --pixel-id 1234567890 --host shop.example.com --provider stripe
+  voidhash ads report measurement --scope "Shop" --last 14d --json

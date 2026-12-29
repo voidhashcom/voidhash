@@ -2433,6 +2433,23 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaymentProvidersListUnmappedProducts($projectId, $paymentProviderId, $queryParameters), $fetch);
     }
     /**
+     * Checks how completely production payments are recorded: which way each arrived first, whether the providers' notifications still arrive, and which payments have no known buyer, more than one, or came late. Payments count on the day they were made and refunds on the day they were given. Changes nothing. Fails with `invalid_request` (`invalid_report`) for a range over 92 days or a payment provider of another project.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\PaymentCoverageReportBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\PaymentProvidersReportCoverageBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\PaymentProvidersReportCoverageUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\PaymentProvidersReportCoverageForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\PaymentProvidersReportCoverageNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\PaymentProvidersReportCoverageInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\PaymentCoverageReport : \Psr\Http\Message\ResponseInterface)
+     */
+    public function paymentProvidersReportCoverage(string $projectId, \Voidhash\Generated\Core\Model\PaymentCoverageReportBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\PaymentProvidersReportCoverage($projectId, $requestBody), $fetch);
+    }
+    /**
      * Lists the provider's store product mappings, optionally only those of one `productId` or `providerProductKey`, or only current ones (`isActive=true`) or only earlier links (`isActive=false`). Fails with `not_found` (`payment_provider_not_found`).
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param string $paymentProviderId The id of the project's payment provider connection, `pp_conf_...`.
@@ -8538,6 +8555,177 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdConversionMappingsUpdate($projectId, $mappingId, $requestBody), $fetch);
     }
     /**
+     * Lists the project's website destinations with seven days of delivery counts and reasons. Needs `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsListConflictException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebConversionDestinationsGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function webConversionDestinationsList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\WebConversionDestinationsList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Saves the destination of one website. Payments made before it is turned on, test payments and imports are never sent. While it sends paid charges, Purchases only leaves the chosen payment providers' charges to it. Fails with `invalid_request` (`invalid_web_conversion_destination` or `encryption_unavailable`) and `conflict` (`payment_provider_in_use`) when another website already sends a chosen provider's payments. Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $destinationKey The network and the website's host, such as meta_shop.example.com.
+     * @param \Voidhash\Generated\Core\Model\WebConversionDestinationSettings $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsUpsertBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsUpsertUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsUpsertForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsUpsertNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsUpsertConflictException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsUpsertInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\WebConversionDestination : \Psr\Http\Message\ResponseInterface)
+     */
+    public function webConversionDestinationsUpsert(string $projectId, string $destinationKey, \Voidhash\Generated\Core\Model\WebConversionDestinationSettings $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\WebConversionDestinationsUpsert($projectId, $destinationKey, $requestBody), $fetch);
+    }
+    /**
+     * Deletes the destination and stops what was waiting to be sent. Fails with `not_found` (`web_conversion_destination_not_found`). Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $destinationId The destination's id, beginning with wcdest_.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsDeleteBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsDeleteUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsDeleteForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsDeleteNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsDeleteConflictException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsDeleteInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function webConversionDestinationsDelete(string $projectId, string $destinationId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\WebConversionDestinationsDelete($projectId, $destinationId), $fetch);
+    }
+    /**
+     * Shows which recent payments the settings would have sent and why others would not. It saves nothing, sends nothing and needs no token. Needs `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\WebConversionExplainBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsExplainBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsExplainUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsExplainForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsExplainNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsExplainConflictException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsExplainInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\WebConversionPreview : \Psr\Http\Message\ResponseInterface)
+     */
+    public function webConversionDestinationsExplain(string $projectId, \Voidhash\Generated\Core\Model\WebConversionExplainBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\WebConversionDestinationsExplain($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Reads the event name and id the server uses for one payment, for the browser Pixel to send the same ones so that Meta counts the payment once. Call it from your server, never from the browser. A new payment takes a few seconds to arrive. Fails with `not_found` (`web_conversion_not_found`) until then. Needs `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $destinationId The destination's id, beginning with wcdest_.
+     * @param string $transactionId The payment's id in Voidhash, or the payment provider's own id of it.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsGetEventBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsGetEventUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsGetEventForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsGetEventNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsGetEventConflictException
+     * @throws \Voidhash\Generated\Core\Exception\WebConversionDestinationsGetEventInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\WebConversionEvent : \Psr\Http\Message\ResponseInterface)
+     */
+    public function webConversionDestinationsGetEvent(string $projectId, string $destinationId, string $transactionId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\WebConversionDestinationsGetEvent($projectId, $destinationId, $transactionId), $fetch);
+    }
+    /**
+     * Lists the project's measurement scopes by name. Needs `project:ads:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param array{
+     *    "cursor"?: string, //Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+     *    "limit"?: int, //How many items to return, from 1 to 100. Defaults to 50.
+     * } $queryParameters
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesListBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesListUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesListForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesListNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesListConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesListInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdMeasurementScopesGetResponse200 : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adMeasurementScopesList(string $projectId, array $queryParameters = [], string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdMeasurementScopesList($projectId, $queryParameters), $fetch);
+    }
+    /**
+     * Saves the Pixels, apps, hosts and payment providers of one website or app under a name. Fails with `invalid_request` (`invalid_ad_measurement_scope`) for filters that name nothing or a payment provider of another project, and `conflict` (`ad_measurement_scope_name_taken`). Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\CreateAdMeasurementScopeBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesCreateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesCreateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesCreateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesCreateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesCreateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesCreateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdMeasurementScope : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adMeasurementScopesCreate(string $projectId, \Voidhash\Generated\Core\Model\CreateAdMeasurementScopeBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdMeasurementScopesCreate($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Deletes a scope. No data is deleted. Fails with `not_found` (`ad_measurement_scope_not_found`). Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $scopeId The scope's id, beginning with admscope_.
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesDeleteBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesDeleteUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesDeleteForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesDeleteNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesDeleteConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesDeleteInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adMeasurementScopesDelete(string $projectId, string $scopeId, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdMeasurementScopesDelete($projectId, $scopeId), $fetch);
+    }
+    /**
+     * Renames a scope or replaces its filters. Fails with `not_found` (`ad_measurement_scope_not_found`). Fails with `invalid_request` (`invalid_ad_measurement_scope`) for filters that name nothing or a payment provider of another project, and `conflict` (`ad_measurement_scope_name_taken`). Needs `project:ads:manage`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param string $scopeId The scope's id, beginning with admscope_.
+     * @param \Voidhash\Generated\Core\Model\UpdateAdMeasurementScopeBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesUpdateBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesUpdateUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesUpdateForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesUpdateNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesUpdateConflictException
+     * @throws \Voidhash\Generated\Core\Exception\AdMeasurementScopesUpdateInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdMeasurementScope : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adMeasurementScopesUpdate(string $projectId, string $scopeId, \Voidhash\Generated\Core\Model\UpdateAdMeasurementScopeBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdMeasurementScopesUpdate($projectId, $scopeId, $requestBody), $fetch);
+    }
+    /**
      * Lists the campaigns synced from the project's ad accounts, ordered by name. Filter by `adAccountId`, `status`, `deliveryStatus`, `destination`, or `search` (the name, ignoring case, or the exact id). Fails with `invalid_request` (`ad_account_not_connected`) for a filter naming an account the project has not connected. Needs `project:ads:read`.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param array{
@@ -9091,6 +9279,23 @@ class Client extends \Voidhash\Generated\Core\Runtime\Client\Client
     public function adsReportPerformance(string $projectId, \Voidhash\Generated\Core\Model\AdsPerformanceReportBodyJsonEncoding $requestBody, string $fetch = self::FETCH_OBJECT)
     {
         return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsReportPerformance($projectId, $requestBody), $fetch);
+    }
+    /**
+     * Compares the spend, platform-reported and measured outcomes of one website or app, says how surely each belongs to it, and names what keeps the two sides from agreeing. Platform-reported, measured and modeled numbers are never added together, and what is not known is null. Money is in minor units of `currency`. Fails with `invalid_request` (`invalid_report` or `invalid_ad_measurement_scope`) and `not_found` (`ad_measurement_scope_not_found`). Needs `project:ads:read` and `project:analytics:read`.
+     * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
+     * @param \Voidhash\Generated\Core\Model\AdsMeasurementReportBody $requestBody
+     * @param string $fetch Fetch mode to use (can be OBJECT or RESPONSE)
+     * @throws \Voidhash\Generated\Core\Exception\AdsReportMeasurementBadRequestException
+     * @throws \Voidhash\Generated\Core\Exception\AdsReportMeasurementUnauthorizedException
+     * @throws \Voidhash\Generated\Core\Exception\AdsReportMeasurementForbiddenException
+     * @throws \Voidhash\Generated\Core\Exception\AdsReportMeasurementNotFoundException
+     * @throws \Voidhash\Generated\Core\Exception\AdsReportMeasurementInternalServerErrorException
+     *
+     * @return ($fetch is 'object' ? null|\Voidhash\Generated\Core\Model\AdsMeasurementReport : \Psr\Http\Message\ResponseInterface)
+     */
+    public function adsReportMeasurement(string $projectId, \Voidhash\Generated\Core\Model\AdsMeasurementReportBody $requestBody, string $fetch = self::FETCH_OBJECT)
+    {
+        return $this->executeEndpoint(new \Voidhash\Generated\Core\Endpoint\AdsReportMeasurement($projectId, $requestBody), $fetch);
     }
     /**
      * Creatives by spend over a range, with what they cost and earned across the ads that show them, and signs of fatigue. Paged. Platform-reported and Voidhash-measured numbers stay in separate objects; measured numbers need `project:analytics:read` and are null without it. Money is in minor units of `currency`, rates are decimals. Safe to repeat. Fails with `invalid_request` (`invalid_report`) for a range or time zone it cannot report on. Needs `project:ads:read`.

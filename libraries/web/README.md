@@ -688,7 +688,8 @@ voidhash.on("analytics-consent-changed", ({ consent }) => {});
 - With a consent tool such as Cookiebot or OneTrust, set `analyticsConsentSource: "app"`: every page
   starts from the `analyticsConsent` option (`pending` by default) whatever an earlier visit stored,
   and `pending` waits for the tool's answer without discarding what earlier pages queued. Pass each
-  answer the tool reports to `setConsent()`.
+  answer the tool reports to `setConsent()`. This covers analytics only: when the tool asks about ads
+  too, also set `adAttributionConsentSource: "app"` (see below).
 - `analytics: { enabled: false }` behaves like `denied` without storing a choice.
 
 ## Ad attribution consent
@@ -697,6 +698,12 @@ By default ad attribution follows analytics consent. To ask separately, start wi
 `adAttributionConsent: "pending"` (or `data-ad-attribution-consent="pending"` on the script tag).
 Pass the visitor's answer as `adAttribution` to `setConsent()`. A saved answer takes precedence
 over the option on later visits and survives `reset()`.
+
+When a consent tool asks about ads, set `adAttributionConsentSource: "app"` (or
+`data-ad-attribution-consent-source="app"`). Every page then starts from `adAttributionConsent`,
+`pending` by default, and sends no click or ad id until `setConsent()` answers on that page. A grant
+from an earlier visit or another tab doesn't count; a refusal in another tab still applies. Ids an
+earlier page queued with permission wait on the device: a grant sends them, a refusal erases them.
 
 - Analytics consent covers `utm_source`, `utm_medium`, `utm_campaign` and `utm_id`.
 - Ad attribution consent covers all click ids, ad campaign, ad set and ad ids, `utm_term`,

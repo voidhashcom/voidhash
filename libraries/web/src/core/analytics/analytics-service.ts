@@ -202,6 +202,11 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
   const mayFlush = () => consent.current() === "granted" || consent.attribution() === "granted";
   const ingestBreakerKey = breakerKey("ingest", config.analytics.baseUrl);
   const isAppSource = config.analyticsConsentSource === "app";
+  const isAdAppSource = config.adAttributionConsentSource === "app";
+  // The app has yet to say what this visit may use. What an earlier answer allowed stays on the
+  // device, unsent, until it does.
+  const isWaitingForAds = () => isAdAppSource && consent.attribution() === "pending";
+  const mayKeepAds = () => consent.attribution() === "granted" || isWaitingForAds();
   const tabId = platform.randomId();
   const segmentKey = `${QUEUE_SEGMENT_PREFIX}${tabId}`;
   const ownerKey = `${QUEUE_OWNER_PREFIX}${tabId}`;
@@ -696,6 +701,22 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
   // leaves out rather than sending them a second time.
   const sending = new Set<string>();
 
+  const isAdTrait = (key: string) =>
+    key === "$fbc" || key === "$fbp" || AD_FIELDS.has(key.replace(/^\$(initial|latest)_/, ""));
+
+  const hasAdFields = ({ payload, personWrite }: QueuedAnalyticsEvent) => {
+    const properties = payload.properties ?? {};
+    if (payload.event === "$pageview")
+      return R.keys(properties).some((key) => AD_FIELDS.has(key.slice(1)));
+    return (
+      payload.event === "$set" &&
+      !personWrite &&
+      [properties.$set, properties.$set_once].some(
+        (traits) => isJsonObject(traits) && R.keys(traits).some(isAdTrait),
+      )
+    );
+  };
+
   // Stop at the first other identity or consent mode. A batch has one set of headers.
   const peekBatch = (now: number, keepalive = false) => {
     const selected: QueuedAnalyticsEvent[] = [];
@@ -704,6 +725,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       if (
         (event.attributionOnly ? consent.attribution() : consent.current()) !== "granted" ||
         !isDue(event, now) ||
+        (isWaitingForAds() && hasAdFields(event)) ||
         (keepalive && sending.has(event.id))
       )
         return false;
@@ -1811,10 +1833,10 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
   // Withdrawal also covers events that a closed tab queued before going offline.
   const permittedEvents = (queue: readonly QueuedAnalyticsEvent[]) =>
     queue.flatMap((entry): QueuedAnalyticsEvent[] => {
-      if (entry.attributionOnly) return consent.attribution() === "granted" ? [entry] : [];
+      if (entry.attributionOnly) return mayKeepAds() ? [entry] : [];
       if (consent.current() !== "granted" && !(isAppSource && consent.current() === "pending"))
         return [];
-      if (consent.attribution() === "granted") return [entry];
+      if (mayKeepAds()) return [entry];
       const { payload } = entry;
       const properties = payload.properties ?? {};
       if (payload.event === "$pageview") {
@@ -1830,15 +1852,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       }
       if (payload.event !== "$set" || entry.personWrite) return [entry];
       const clean = (value: unknown) =>
-        isJsonObject(value)
-          ? R.filter(
-              value,
-              (_, key) =>
-                key !== "$fbc" &&
-                key !== "$fbp" &&
-                !AD_FIELDS.has(key.replace(/^\$(initial|latest)_/, "")),
-            )
-          : {};
+        isJsonObject(value) ? R.filter(value, (_, key) => !isAdTrait(key)) : {};
       const $set = clean(properties.$set);
       const $set_once = clean(properties.$set_once);
       if (R.isEmptyRecord($set) && R.isEmptyRecord($set_once)) return [];
@@ -1856,7 +1870,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
   const restrictTracking = (discard = false) =>
     Effect.gen(function* restrictTracking() {
       const analytics = !discard;
-      const ads = consent.attribution() === "granted";
+      const ads = mayKeepAds();
       yield* cacheManager.delete(FB_TRAITS_KEY);
       const { first, current } = yield* readRecordedTouches(cacheManager, analytics, ads);
       if (first || current) {
@@ -1901,12 +1915,22 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
     Effect.gen(function* applyAttribution() {
       const previous = consent.attribution();
       consent.setAttribution(next);
-      if (persist) yield* cacheManager.set(AD_ATTRIBUTION_CONSENT_KEY, next);
+      // With the app as the source, only answers are stored, and `pending` is none. An unchanged
+      // one is not written again: every write fires the `storage` event in the site's other tabs.
+      if (
+        persist &&
+        !(
+          isAdAppSource &&
+          (next === "pending" ||
+            Option.contains(yield* readStoredConsent(AD_ATTRIBUTION_CONSENT_KEY), next))
+        )
+      )
+        yield* cacheManager.set(AD_ATTRIBUTION_CONSENT_KEY, next);
       if (previous === next || !config.analytics.enabled) return false;
       if (next !== "granted") {
         yield* interruptFlush();
         if (!mayFlush()) yield* stopFlushTicker();
-        yield* restrictTracking(consent.current() === "denied");
+        if (!isWaitingForAds()) yield* restrictTracking(consent.current() === "denied");
       } else if (isStarted) yield* startFlushTicker();
       return isStarted;
     });
@@ -1930,7 +1954,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
           ? identityManager.queuePersonWrite(payload.distinct_id, attributes)
           : Effect.void;
       });
-      const keepAds = consent.attribution() === "granted";
+      const keepAds = mayKeepAds();
       if (!keepAds) {
         events = [];
         heldInMemory = [];
@@ -2105,7 +2129,13 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       const stored = yield* readStoredConsent();
       const answer = consent.restore(stored);
       const attribution = yield* readStoredConsent(AD_ATTRIBUTION_CONSENT_KEY);
-      if (Option.isSome(attribution)) consent.setAttribution(attribution.value);
+      const adAnswer = consent.attribution();
+      if (isAdAppSource) {
+        // The app's answer replaces the stored one. Until it gives one, a stored answer decides
+        // nothing: a click on this page must not go out under the last visit's grant.
+        if (adAnswer !== "pending" && !Option.contains(attribution, adAnswer))
+          yield* cacheManager.set(AD_ATTRIBUTION_CONSENT_KEY, adAnswer);
+      } else if (Option.isSome(attribution)) consent.setAttribution(attribution.value);
       if (Option.isSome(answer)) {
         yield* cacheManager.set(ANALYTICS_CONSENT_KEY, answer.value);
         // The end user withdrew in the app's consent tool while the SDK was not running.
@@ -2125,7 +2155,7 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
         yield* discardAnalytics();
       } else if (
         config.analytics.enabled &&
-        consent.attribution() !== "granted" &&
+        !mayKeepAds() &&
         (!isWaiting || config.adAttributionConsent !== undefined || Option.isSome(attribution))
       ) {
         yield* restrictTracking();
@@ -2135,13 +2165,24 @@ export const makeAnalyticsService = Effect.fnUntraced(function* makeAnalyticsSer
       }
     });
 
-  /** Picks up a consent change another tab stored. */
-  const syncConsentFromStorage = (adsOnly: boolean) =>
+  /**
+   * Picks up a consent change another tab stored. `isAdAnswer` says the ad attribution answer
+   * itself just changed there. With the app as its source, another tab can only take a grant
+   * back: this page's own answer has to allow its clicks. An older refusal found in storage
+   * for another reason says nothing to a page still waiting for the app.
+   */
+  const syncConsentFromStorage = (adsOnly: boolean, isAdAnswer: boolean) =>
     Effect.gen(function* syncConsentFromStorage() {
       defaults = Option.none();
       const attribution = yield* readStoredConsent(AD_ATTRIBUTION_CONSENT_KEY);
+      const follows =
+        !isAdAppSource ||
+        (Option.contains(attribution, "denied") &&
+          (isAdAnswer || consent.attribution() === "granted"));
       const changed =
-        Option.isSome(attribution) && (yield* applyAttribution(attribution.value, false));
+        follows &&
+        Option.isSome(attribution) &&
+        (yield* applyAttribution(attribution.value, false));
       if (!adsOnly) {
         const stored = yield* readStoredConsent();
         if (Option.isSome(stored)) yield* applyConsent(stored.value, { persist: false });

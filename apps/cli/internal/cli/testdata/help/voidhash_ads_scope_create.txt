@@ -1,0 +1,31 @@
+Save filters under a name.
+
+Usage:
+  voidhash ads scope create [name] [flags]
+
+Arguments:
+  name  A name no other scope has
+
+Flags:
+      --app <app>            The app to act on: its id, slug, organization/slug or name (default:
+                             this directory's app, then your default app)
+      --app-id <app-id>      Only ads that promote this app: its bundle id, package name or App
+                             Store id; repeat for each (can be repeated)
+  -h, --help                 Show help for this command
+      --host <host>          Only ads that lead to this host, such as shop.example.com, without its
+                             subdomains; repeat for each (can be repeated)
+      --json                 Print the API objects as JSON, for scripts
+      --pixel-id <pixel-id>  Only ads that promote this Meta Pixel id; repeat for each (can be
+                             repeated)
+      --provider <provider>  Only revenue of this payment provider (its slug, name or id); it never
+                             narrows spend; repeat for each (can be repeated)
+  -q, --quiet                Print only ids, one per line
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads scope create "Shop" --pixel-id 1234567890 --host shop.example.com --provider stripe

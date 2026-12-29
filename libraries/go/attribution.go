@@ -76,6 +76,69 @@ type ConversionDestinationParams struct {
 	Credential **string          `json:"credential,omitempty"`
 }
 
+// WebsiteConversionSettings says which payments of a website go to its Meta Pixel, and as what.
+type WebsiteConversionSettings struct {
+	PixelID            string            `json:"pixelId"`
+	PaymentProviderIDs []string          `json:"paymentProviderIds"`
+	Events             []ConversionEvent `json:"events"`
+}
+
+// WebsiteDestinationParams replaces a website's settings. Payments are sent from the moment
+// IsEnabled turns on, never earlier ones. Omit Credential to keep it. A pointer to a nil
+// pointer clears it while disabled.
+type WebsiteDestinationParams struct {
+	WebsiteConversionSettings
+	IsEnabled  bool     `json:"isEnabled"`
+	Credential **string `json:"credential,omitempty"`
+}
+
+// PreviewWebsiteDestinationParams names the settings to try, and the days to try them on.
+type PreviewWebsiteDestinationParams struct {
+	WebsiteConversionSettings
+	DestinationKey string `json:"destinationKey"`
+	Days           int    `json:"days,omitempty"`
+}
+
+// MeasurementFilters selects the ads and revenue a report compares. An empty list does not
+// filter. PaymentProviderIDs narrow revenue, never spend.
+type MeasurementFilters struct {
+	PixelIDs           []string `json:"pixelIds,omitempty"`
+	AppIDs             []string `json:"appIds,omitempty"`
+	Hosts              []string `json:"hosts,omitempty"`
+	PaymentProviderIDs []string `json:"paymentProviderIds,omitempty"`
+}
+
+// MeasurementReportParams takes a saved ScopeID or Filters, not both.
+type MeasurementReportParams struct {
+	From         string              `json:"from"`
+	To           string              `json:"to"`
+	ScopeID      string              `json:"scopeId,omitempty"`
+	Filters      *MeasurementFilters `json:"filters,omitempty"`
+	AdAccountIDs []string            `json:"adAccountIds,omitempty"`
+	Currency     string              `json:"currency,omitempty"`
+	Timezone     string              `json:"timezone,omitempty"`
+}
+
+// CreateMeasurementScopeParams names saved filters.
+type CreateMeasurementScopeParams struct {
+	Name    string             `json:"name"`
+	Filters MeasurementFilters `json:"filters"`
+}
+
+// UpdateMeasurementScopeParams changes only supplied fields. Filters are replaced as a whole.
+type UpdateMeasurementScopeParams struct {
+	Name    *string             `json:"name,omitempty"`
+	Filters *MeasurementFilters `json:"filters,omitempty"`
+}
+
+// PaymentCoverageParams selects at most 92 days of payments, in UTC unless Timezone is set.
+type PaymentCoverageParams struct {
+	From               string   `json:"from"`
+	To                 string   `json:"to"`
+	Timezone           string   `json:"timezone,omitempty"`
+	PaymentProviderIDs []string `json:"paymentProviderIds,omitempty"`
+}
+
 // ApplePostback is an anonymous aggregate. Withheld values are nil.
 type ApplePostback struct {
 	Day              string  `json:"day"`
@@ -347,4 +410,118 @@ func (s *AttributionService) QueryAvailableAdAccounts(ctx context.Context, platf
 		return s.client.core.AdAccountsQueryAvailable(ctx, project, api.QueryAvailableAdAccountsBodyJsonEncoding{Platform: platform, AccessToken: accessToken})
 	})
 	return out, err
+}
+
+// ListWebsiteDestinations reports the websites that send payments to a Pixel, without credentials.
+func (s *AttributionService) ListWebsiteDestinations(ctx context.Context) ([]api.WebConversionDestination, error) {
+	project, err := s.client.project(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return listAll[api.WebConversionDestination](s.client, func(cursor *string) (*http.Response, error) {
+		return s.client.core.WebConversionDestinationsList(ctx, project, &api.WebConversionDestinationsListParams{Cursor: cursor})
+	})
+}
+
+// UpsertWebsiteDestination replaces a website's settings. The key names the network and the
+// website's host, such as meta_shop.example.com.
+func (s *AttributionService) UpsertWebsiteDestination(ctx context.Context, key string, params WebsiteDestinationParams) (*api.WebConversionDestination, error) {
+	params.WebsiteConversionSettings = params.WebsiteConversionSettings.withLists()
+	return attributionRequest[api.WebConversionDestination](ctx, s.client, params, func(project string, body *bytes.Reader) (*http.Response, error) {
+		return s.client.core.WebConversionDestinationsUpsertWithBody(ctx, project, key, "application/json", body)
+	})
+}
+
+// PreviewWebsiteDestination says what settings would have sent. It sends and stores nothing.
+func (s *AttributionService) PreviewWebsiteDestination(ctx context.Context, params PreviewWebsiteDestinationParams) (*api.WebConversionPreview, error) {
+	params.WebsiteConversionSettings = params.WebsiteConversionSettings.withLists()
+	return attributionRequest[api.WebConversionPreview](ctx, s.client, params, func(project string, body *bytes.Reader) (*http.Response, error) {
+		return s.client.core.WebConversionDestinationsExplainWithBody(ctx, project, "application/json", body)
+	})
+}
+
+// withLists sends a missing list as an empty one, which the API requires.
+func (s WebsiteConversionSettings) withLists() WebsiteConversionSettings {
+	if s.PaymentProviderIDs == nil {
+		s.PaymentProviderIDs = []string{}
+	}
+	if s.Events == nil {
+		s.Events = []ConversionEvent{}
+	}
+	return s
+}
+
+// DeleteWebsiteDestination cancels waiting payments and removes the website.
+func (s *AttributionService) DeleteWebsiteDestination(ctx context.Context, id string) error {
+	project, err := s.client.project(ctx)
+	if err != nil {
+		return err
+	}
+	return s.client.call(nil, func() (*http.Response, error) {
+		return s.client.core.WebConversionDestinationsDelete(ctx, project, id)
+	})
+}
+
+// GetWebsiteConversionEvent reads the event name and id to send a payment under from the browser
+// Pixel, so Meta counts it once with the server's. Send it only while IsBrowserAllowed is true.
+func (s *AttributionService) GetWebsiteConversionEvent(ctx context.Context, destinationID, transactionID string) (*api.WebConversionEvent, error) {
+	project, err := s.client.project(ctx)
+	if err != nil {
+		return nil, err
+	}
+	out := &api.WebConversionEvent{}
+	err = s.client.call(out, func() (*http.Response, error) {
+		return s.client.core.WebConversionDestinationsGetEvent(ctx, project, destinationID, transactionID)
+	})
+	return out, err
+}
+
+// ListMeasurementScopes returns every saved scope.
+func (s *AttributionService) ListMeasurementScopes(ctx context.Context) ([]api.AdMeasurementScope, error) {
+	project, err := s.client.project(ctx)
+	if err != nil {
+		return nil, err
+	}
+	return listAll[api.AdMeasurementScope](s.client, func(cursor *string) (*http.Response, error) {
+		return s.client.core.AdMeasurementScopesList(ctx, project, &api.AdMeasurementScopesListParams{Cursor: cursor})
+	})
+}
+
+// CreateMeasurementScope saves filters under a name.
+func (s *AttributionService) CreateMeasurementScope(ctx context.Context, params CreateMeasurementScopeParams) (*api.AdMeasurementScope, error) {
+	return attributionRequest[api.AdMeasurementScope](ctx, s.client, params, func(project string, body *bytes.Reader) (*http.Response, error) {
+		return s.client.core.AdMeasurementScopesCreateWithBody(ctx, project, "application/json", body)
+	})
+}
+
+// UpdateMeasurementScope renames a scope or replaces its filters.
+func (s *AttributionService) UpdateMeasurementScope(ctx context.Context, id string, params UpdateMeasurementScopeParams) (*api.AdMeasurementScope, error) {
+	return attributionRequest[api.AdMeasurementScope](ctx, s.client, params, func(project string, body *bytes.Reader) (*http.Response, error) {
+		return s.client.core.AdMeasurementScopesUpdateWithBody(ctx, project, id, "application/json", body)
+	})
+}
+
+// DeleteMeasurementScope removes a scope. Reports and ads stay as they are.
+func (s *AttributionService) DeleteMeasurementScope(ctx context.Context, id string) error {
+	project, err := s.client.project(ctx)
+	if err != nil {
+		return err
+	}
+	return s.client.call(nil, func() (*http.Response, error) {
+		return s.client.core.AdMeasurementScopesDelete(ctx, project, id)
+	})
+}
+
+// ReportMeasurement compares spend and platform-reported actions with what Voidhash measured.
+func (s *AttributionService) ReportMeasurement(ctx context.Context, params MeasurementReportParams) (*api.AdsMeasurementReport, error) {
+	return attributionRequest[api.AdsMeasurementReport](ctx, s.client, params, func(project string, body *bytes.Reader) (*http.Response, error) {
+		return s.client.core.AdsReportMeasurementWithBody(ctx, project, "application/json", body)
+	})
+}
+
+// ReportPaymentCoverage checks how completely production payments and refunds were recorded.
+func (s *AttributionService) ReportPaymentCoverage(ctx context.Context, params PaymentCoverageParams) (*api.PaymentCoverageReport, error) {
+	return attributionRequest[api.PaymentCoverageReport](ctx, s.client, params, func(project string, body *bytes.Reader) (*http.Response, error) {
+		return s.client.core.PaymentProvidersReportCoverageWithBody(ctx, project, "application/json", body)
+	})
 }

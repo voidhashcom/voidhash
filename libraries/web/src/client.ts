@@ -1869,9 +1869,9 @@ export class VoidhashWebClient {
     // Another tab changed analytics consent; this one must follow it, so a
     // revoked consent stops capturing everywhere. A grant there can also bring
     // that tab's identity onto the device, which this tab then takes on.
-    const followConsent = (adsOnly = false) => {
+    const followConsent = (adsOnly = false, isAdAnswer = false) => {
       void this.#runEffect(
-        syncAnalyticsConsentEffect(adsOnly),
+        syncAnalyticsConsentEffect(adsOnly, isAdAnswer),
         "FAILED_TO_SYNC_ANALYTICS_CONSENT",
       ).then(
         () => this.#followIdentity(),
@@ -1908,11 +1908,8 @@ export class VoidhashWebClient {
         void this.#runEffect(otherQueueChangedEffect(), "FAILED_TO_FOLLOW_QUEUES").catch(() => {});
         return;
       }
-      if (
-        event.key?.endsWith(`:${AD_ATTRIBUTION_CONSENT_KEY}`) ||
-        event.key?.endsWith(`:${EVENT_PROPERTIES_KEY}`)
-      )
-        return followConsent(true);
+      if (event.key?.endsWith(`:${AD_ATTRIBUTION_CONSENT_KEY}`)) return followConsent(true, true);
+      if (event.key?.endsWith(`:${EVENT_PROPERTIES_KEY}`)) return followConsent(true);
       if (!event.key?.endsWith(`:${ANALYTICS_CONSENT_KEY}`)) {
         return;
       }

@@ -1,0 +1,26 @@
+Manage the websites whose payments Voidhash sends to their Meta Pixel. A payment is sent once: a
+website takes its payment providers' payments over from the app's purchase delivery, and app
+purchases stay with app destinations. Only people who agreed to share data with ad platforms are
+included.
+
+Usage:
+  voidhash ads website <command> [flags]
+
+Commands:
+  list       List the websites, with what was sent and withheld in the last seven days.
+  set        Create or replace what a website sends to its Pixel.
+  preview    See what settings would have sent. Nothing is sent or stored.
+  event      Show the event name and id a payment is sent under, to send the same from the browser
+             Pixel.
+  delete     Delete a website's settings and drop its waiting payments.
+
+Flags:
+  -h, --help  Show help for this command
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Run 'voidhash ads website <command> --help' for more about a command.

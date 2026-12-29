@@ -1,0 +1,33 @@
+Rename a scope or replace its filters. Any filter flag replaces all of them, so pass every one the
+scope should keep.
+
+Usage:
+  voidhash ads scope edit [scope] [flags]
+
+Arguments:
+  scope  The scope: its name or id
+
+Flags:
+      --app <app>            The app to act on: its id, slug, organization/slug or name (default:
+                             this directory's app, then your default app)
+      --app-id <app-id>      Only ads that promote this app: its bundle id, package name or App
+                             Store id; repeat for each (can be repeated)
+  -h, --help                 Show help for this command
+      --host <host>          Only ads that lead to this host, such as shop.example.com, without its
+                             subdomains; repeat for each (can be repeated)
+      --json                 Print the API objects as JSON, for scripts
+      --name <name>          New name
+      --pixel-id <pixel-id>  Only ads that promote this Meta Pixel id; repeat for each (can be
+                             repeated)
+      --provider <provider>  Only revenue of this payment provider (its slug, name or id); it never
+                             narrows spend; repeat for each (can be repeated)
+  -q, --quiet                Print only ids, one per line
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads scope edit "Shop" --name "Shop EU"

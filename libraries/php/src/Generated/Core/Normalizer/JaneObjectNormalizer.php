@@ -176,6 +176,56 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\AdsCreativesReportBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdsCreativesReportBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\AdsMeasurementReport::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportScope::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportScopeNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportSpend::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportSpendNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportPlatformReported::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportPlatformReportedNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportPlatformReportedActionsItem::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportPlatformReportedActionsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportPlatformReportedActionsItemWindowsItem::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportPlatformReportedActionsItemWindowsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportPlatformReportedResultsItem::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportPlatformReportedResultsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportMeasured::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportMeasuredNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportMatches::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportMatchesNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportModeled::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportModeledNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportCampaignsItem::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportCampaignsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportCampaignsItemSpend::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportCampaignsItemSpendNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportPropertiesItem::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportPropertiesItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportGapsItem::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportGapsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportWarningsItem::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportWarningsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes6::class => \Voidhash\Generated\Core\Normalizer\AdsMeasuredOutcomes6Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes5::class => \Voidhash\Generated\Core\Normalizer\AdsMeasuredOutcomes5Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes4::class => \Voidhash\Generated\Core\Normalizer\AdsMeasuredOutcomes4Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes3::class => \Voidhash\Generated\Core\Normalizer\AdsMeasuredOutcomes3Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes2::class => \Voidhash\Generated\Core\Normalizer\AdsMeasuredOutcomes2Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes1::class => \Voidhash\Generated\Core\Normalizer\AdsMeasuredOutcomes1Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes::class => \Voidhash\Generated\Core\Normalizer\AdsMeasuredOutcomesNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdMeasurementFilters::class => \Voidhash\Generated\Core\Normalizer\AdMeasurementFiltersNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdsMeasurementReportBody::class => \Voidhash\Generated\Core\Normalizer\AdsMeasurementReportBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdMeasurementFiltersInput::class => \Voidhash\Generated\Core\Normalizer\AdMeasurementFiltersInputNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\AdsPerformanceReportJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\AdsPerformanceReportJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AdsPerformanceReportJsonEncodingTotals::class => \Voidhash\Generated\Core\Normalizer\AdsPerformanceReportJsonEncodingTotalsNormalizer::class,
@@ -263,6 +313,36 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         \Voidhash\Generated\Core\Model\UpdateAdCampaignBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\UpdateAdCampaignBodyJsonEncodingNormalizer::class,
         
         \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreateAdCampaignBodyJsonEncodingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\AdMeasurementScope::class => \Voidhash\Generated\Core\Normalizer\AdMeasurementScopeNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\UpdateAdMeasurementScopeBody::class => \Voidhash\Generated\Core\Normalizer\UpdateAdMeasurementScopeBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\CreateAdMeasurementScopeBody::class => \Voidhash\Generated\Core\Normalizer\CreateAdMeasurementScopeBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionEvent::class => \Voidhash\Generated\Core\Normalizer\WebConversionEventNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionPreview::class => \Voidhash\Generated\Core\Normalizer\WebConversionPreviewNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionPreviewRange::class => \Voidhash\Generated\Core\Normalizer\WebConversionPreviewRangeNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionPreviewValuesItem::class => \Voidhash\Generated\Core\Normalizer\WebConversionPreviewValuesItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionPreviewOverlap::class => \Voidhash\Generated\Core\Normalizer\WebConversionPreviewOverlapNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionPreviewSamplesItem::class => \Voidhash\Generated\Core\Normalizer\WebConversionPreviewSamplesItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionExplainBody::class => \Voidhash\Generated\Core\Normalizer\WebConversionExplainBodyNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionEventSelectionItem::class => \Voidhash\Generated\Core\Normalizer\WebConversionEventSelectionItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionDestination::class => \Voidhash\Generated\Core\Normalizer\WebConversionDestinationNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionDestinationEventsItem::class => \Voidhash\Generated\Core\Normalizer\WebConversionDestinationEventsItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionDestinationDelivery::class => \Voidhash\Generated\Core\Normalizer\WebConversionDestinationDeliveryNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\WebConversionDestinationSettings::class => \Voidhash\Generated\Core\Normalizer\WebConversionDestinationSettingsNormalizer::class,
         
         \Voidhash\Generated\Core\Model\AdConversionMapping::class => \Voidhash\Generated\Core\Normalizer\AdConversionMappingNormalizer::class,
         
@@ -1116,6 +1196,28 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\CreatePaymentProviderProductMappingBodyJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\CreatePaymentProviderProductMappingBodyJsonEncodingNormalizer::class,
         
+        \Voidhash\Generated\Core\Model\PaymentCoverageReport::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageReportNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoverageReportTotals::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageReportTotalsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoverageReportProvidersItem::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageReportProvidersItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoverageReportProvidersItemNotifications::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageReportProvidersItemNotificationsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoverageReportProvidersItemNotificationsWaiting::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageReportProvidersItemNotificationsWaitingNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoverageReportIssuesItem::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageReportIssuesItemNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoverageReportSamples::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageReportSamplesNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoverageRefunds::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageRefundsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoveragePayments::class => \Voidhash\Generated\Core\Normalizer\PaymentCoveragePaymentsNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoveragePaymentsFirstRecordedBy::class => \Voidhash\Generated\Core\Normalizer\PaymentCoveragePaymentsFirstRecordedByNormalizer::class,
+        
+        \Voidhash\Generated\Core\Model\PaymentCoverageReportBody::class => \Voidhash\Generated\Core\Normalizer\PaymentCoverageReportBodyNormalizer::class,
+        
         \Voidhash\Generated\Core\Model\PaymentProviderUnmappedProduct::class => \Voidhash\Generated\Core\Normalizer\PaymentProviderUnmappedProductNormalizer::class,
         
         \Voidhash\Generated\Core\Model\PaymentProviderCatalogEntryJsonEncoding::class => \Voidhash\Generated\Core\Normalizer\PaymentProviderCatalogEntryJsonEncodingNormalizer::class,
@@ -1912,6 +2014,10 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionMappingsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdConversionMappingsGetResponse200Normalizer::class,
         
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebConversionDestinationsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdWebConversionDestinationsGetResponse200Normalizer::class,
+        
+        \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdMeasurementScopesGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdMeasurementScopesGetResponse200Normalizer::class,
+        
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsCampaignsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdsCampaignsGetResponse200Normalizer::class,
         
         \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsAdGroupsGetResponse200::class => \Voidhash\Generated\Core\Normalizer\ApiV1ProjectsProjectIdAdsAdGroupsGetResponse200Normalizer::class,
@@ -2041,6 +2147,31 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\AdsCreativeRowMediaItem::class => false,
             \Voidhash\Generated\Core\Model\AdsCreativeRowFatigue::class => false,
             \Voidhash\Generated\Core\Model\AdsCreativesReportBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReport::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportScope::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportSpend::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportPlatformReported::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportPlatformReportedActionsItem::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportPlatformReportedActionsItemWindowsItem::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportPlatformReportedResultsItem::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportMeasured::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportMatches::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportModeled::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportCampaignsItem::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportCampaignsItemSpend::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportPropertiesItem::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportGapsItem::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportWarningsItem::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes6::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes5::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes4::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes3::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes2::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes1::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasuredOutcomes::class => false,
+            \Voidhash\Generated\Core\Model\AdMeasurementFilters::class => false,
+            \Voidhash\Generated\Core\Model\AdsMeasurementReportBody::class => false,
+            \Voidhash\Generated\Core\Model\AdMeasurementFiltersInput::class => false,
             \Voidhash\Generated\Core\Model\AdsPerformanceReportJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\AdsPerformanceReportJsonEncodingTotals::class => false,
             \Voidhash\Generated\Core\Model\AdsPerformanceReportJsonEncodingUnallocated::class => false,
@@ -2085,6 +2216,21 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\DuplicateAdCampaignBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\UpdateAdCampaignBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreateAdCampaignBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\AdMeasurementScope::class => false,
+            \Voidhash\Generated\Core\Model\UpdateAdMeasurementScopeBody::class => false,
+            \Voidhash\Generated\Core\Model\CreateAdMeasurementScopeBody::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionEvent::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionPreview::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionPreviewRange::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionPreviewValuesItem::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionPreviewOverlap::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionPreviewSamplesItem::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionExplainBody::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionEventSelectionItem::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionDestination::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionDestinationEventsItem::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionDestinationDelivery::class => false,
+            \Voidhash\Generated\Core\Model\WebConversionDestinationSettings::class => false,
             \Voidhash\Generated\Core\Model\AdConversionMapping::class => false,
             \Voidhash\Generated\Core\Model\UpdateAdConversionMappingBody::class => false,
             \Voidhash\Generated\Core\Model\CreateAdConversionMappingBody::class => false,
@@ -2511,6 +2657,17 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\PaymentProviderProductMoveRefusal::class => false,
             \Voidhash\Generated\Core\Model\UpdatePaymentProviderProductMappingBodyJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\CreatePaymentProviderProductMappingBodyJsonEncoding::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageReport::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageReportTotals::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageReportProvidersItem::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageReportProvidersItemNotifications::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageReportProvidersItemNotificationsWaiting::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageReportIssuesItem::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageReportSamples::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageRefunds::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoveragePayments::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoveragePaymentsFirstRecordedBy::class => false,
+            \Voidhash\Generated\Core\Model\PaymentCoverageReportBody::class => false,
             \Voidhash\Generated\Core\Model\PaymentProviderUnmappedProduct::class => false,
             \Voidhash\Generated\Core\Model\PaymentProviderCatalogEntryJsonEncoding::class => false,
             \Voidhash\Generated\Core\Model\PaymentProviderCatalogMapping::class => false,
@@ -2909,6 +3066,8 @@ class JaneObjectNormalizer implements DenormalizerInterface, NormalizerInterface
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationKeyPutBody::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionDestinationsDestinationIdTestPostBody::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdConversionMappingsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdWebConversionDestinationsGetResponse200::class => false,
+            \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdMeasurementScopesGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsCampaignsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsAdGroupsGetResponse200::class => false,
             \Voidhash\Generated\Core\Model\ApiV1ProjectsProjectIdAdsAdsGetResponse200::class => false,

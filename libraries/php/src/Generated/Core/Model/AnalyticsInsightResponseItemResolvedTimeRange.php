@@ -13,7 +13,7 @@ class AnalyticsInsightResponseItemResolvedTimeRange
         return array_key_exists($property, $this->initialized);
     }
     /**
-     * The end of the range, as an ISO 8601 timestamp.
+     * The last moment of the range, included, as an ISO 8601 timestamp.
      *
      * @var string
      */
@@ -25,7 +25,7 @@ class AnalyticsInsightResponseItemResolvedTimeRange
      */
     protected $start;
     /**
-     * The end of the range, as an ISO 8601 timestamp.
+     * The last moment of the range, included, as an ISO 8601 timestamp.
      *
      * @return string
      */
@@ -34,7 +34,7 @@ class AnalyticsInsightResponseItemResolvedTimeRange
         return $this->end;
     }
     /**
-     * The end of the range, as an ISO 8601 timestamp.
+     * The last moment of the range, included, as an ISO 8601 timestamp.
      *
      * @param string $end
      *

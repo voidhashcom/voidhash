@@ -11,6 +11,8 @@ Commands:
   cohorts      Payback by acquisition cohort.
   keywords     Report an Apple Ads or Google Ads account's keywords and their attributed outcomes.
   postbacks    Report verified Apple postbacks by UTC receipt day (up to 90 days).
+  measurement  What the platforms report beside what Voidhash measured, for one Pixel, app or
+               website.
 
 Flags:
   -h, --help  Show help for this command

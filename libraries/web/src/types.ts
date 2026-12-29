@@ -400,6 +400,18 @@ export interface WebAttribution {
 export type AnalyticsConsentSource = "sdk" | "app";
 
 /**
+ * Who keeps the choice about ad attribution.
+ *
+ * - `sdk`: an answer given to `setConsent` is stored on the device and takes precedence over
+ *   the `adAttributionConsent` option on later visits and in other tabs.
+ * - `app`: every page starts from the `adAttributionConsent` option, `pending` by default, and
+ *   sends no click or ad id until the app answers on that page, whatever an earlier visit or
+ *   another tab allowed. A refusal in another tab still applies here. Ad identifiers an earlier
+ *   page queued with permission wait on the device for the answer.
+ */
+export type AdAttributionConsentSource = "sdk" | "app";
+
+/**
  * What happens to events recorded while analytics consent is `pending`.
  *
  * - `drop`: they are not recorded.
@@ -568,9 +580,16 @@ export interface VoidhashClientOptions {
   readonly analyticsConsent?: AnalyticsConsent;
   /**
    * Consent for click ids, ad ids, Meta cookies, link tokens, utm_term and
-   * utm_content. A stored choice wins. With neither, follows analytics consent.
+   * utm_content. A stored choice wins, unless `adAttributionConsentSource` is `app`. With
+   * neither, follows analytics consent.
    */
   readonly adAttributionConsent?: AdAttributionConsent;
+  /**
+   * Who keeps the ad attribution choice: the SDK, the default, or the app. Set it to `app`
+   * when a consent tool asks about ads. Independent of `analyticsConsentSource`. See
+   * {@link AdAttributionConsentSource}.
+   */
+  readonly adAttributionConsentSource?: AdAttributionConsentSource;
   /**
    * Follow IAB TCF v2 purpose consent for attribution and ad data sharing (1 and 7)
    * and personalization (1, 3 and 4). Off by default. Your app still sets analytics
@@ -787,6 +806,7 @@ export interface ResolvedVoidhashConfig {
   };
   readonly analyticsConsent: AnalyticsConsent;
   readonly adAttributionConsent?: AdAttributionConsent;
+  readonly adAttributionConsentSource: AdAttributionConsentSource;
   readonly analyticsConsentSource: AnalyticsConsentSource;
   readonly analyticsWhilePending: AnalyticsWhilePending;
   readonly baseUrl: string;

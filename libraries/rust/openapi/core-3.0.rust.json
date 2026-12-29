@@ -27609,6 +27609,256 @@
         "description": "Lists up to 50 store products whose imported purchase events wait for a mapping, most waiting events first. Mapping one to a product applies its events. Fails with `not_found` (`payment_provider_not_found`)."
       }
     },
+    "/api/v1/projects/{projectId}/payment-providers/reports/coverage": {
+      "post": {
+        "tags": ["payment_providers"],
+        "operationId": "payment_providers.reportCoverage",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How completely a project's production payments are recorded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentCoverageReport"
+                },
+                "example": {
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "from": "2026-03-01",
+                  "to": "2026-03-14",
+                  "timezone": "Europe/Prague",
+                  "start": "2026-02-28T23:00:00.000Z",
+                  "end": "2026-03-14T23:00:00.000Z",
+                  "dateBasis": "transaction_date",
+                  "isTruncated": false,
+                  "totals": {
+                    "payments": {
+                      "count": 58,
+                      "firstRecordedBy": {
+                        "sdk": 41,
+                        "notification": 16,
+                        "reconciliation": 1,
+                        "import": 0,
+                        "unknown": 0
+                      },
+                      "late": 1,
+                      "orphans": 2,
+                      "conflictingOwners": 0
+                    },
+                    "refunds": {
+                      "count": 3,
+                      "ofEarlierPayments": 1,
+                      "reportedLate": 0,
+                      "withoutReport": 0
+                    }
+                  },
+                  "providers": [
+                    {
+                      "id": "prov_k3n8v5c2x7m1q9w4e6r0t2yz",
+                      "type": "stripe",
+                      "name": "Stripe",
+                      "isEnabled": true,
+                      "payments": {
+                        "count": 58,
+                        "firstRecordedBy": {
+                          "sdk": 41,
+                          "notification": 16,
+                          "reconciliation": 1,
+                          "import": 0,
+                          "unknown": 0
+                        },
+                        "late": 1,
+                        "orphans": 2,
+                        "conflictingOwners": 0
+                      },
+                      "refunds": {
+                        "count": 3,
+                        "ofEarlierPayments": 1,
+                        "reportedLate": 0,
+                        "withoutReport": 0
+                      },
+                      "notifications": {
+                        "status": "receiving",
+                        "firstArrivedAt": "2026-02-01T08:00:00.000Z",
+                        "lastArrivedAt": "2026-03-14T09:45:02.000Z",
+                        "lastTestAt": null,
+                        "lastPaymentAt": "2026-03-14T09:45:00.000Z",
+                        "waiting": {
+                          "unmappedProduct": 0,
+                          "awaitingApp": 0,
+                          "awaitingPayment": 0,
+                          "oldestAt": null
+                        }
+                      }
+                    }
+                  ],
+                  "issues": [
+                    {
+                      "code": "orphan_payments",
+                      "paymentProviderId": "prov_k3n8v5c2x7m1q9w4e6r0t2yz",
+                      "count": 2
+                    }
+                  ],
+                  "samples": {
+                    "orphans": ["txn_m2k9d7f3x1q8w5e6r4t0y7u3"],
+                    "conflictingOwners": [],
+                    "latePayments": [],
+                    "lateRefunds": []
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_report": {
+                    "summary": "invalid_report",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_report",
+                        "message": "Europe/Prag is not an IANA time zone."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Checks how completely production payments are recorded: which way each arrived first, whether the providers' notifications still arrive, and which payments have no known buyer, more than one, or came late. Payments count on the day they were made and refunds on the day they were given. Changes nothing. Fails with `invalid_request` (`invalid_report`) for a range over 92 days or a payment provider of another project.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCoverageReportBody"
+              },
+              "example": {
+                "from": "2026-03-01",
+                "to": "2026-03-14",
+                "timezone": "Europe/Prague"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/v1/projects/{projectId}/payment-providers/{paymentProviderId}/products": {
       "get": {
         "tags": ["payment_provider_products"],
@@ -93962,6 +94212,1934 @@
         "description": "Deletes a conversion mapping and cancels its events that are still waiting. Events already sent stay with the network. Requires project:ads:manage. Fails with `not_found` (`conversion_mapping_not_found`)."
       }
     },
+    "/api/v1/projects/{projectId}/web-conversion-destinations": {
+      "get": {
+        "tags": ["web_conversion_destinations"],
+        "operationId": "web_conversion_destinations.list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/WebConversionDestination"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "pixelId": "1234567890123456",
+                      "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"],
+                      "events": [
+                        {
+                          "kind": "trial_start",
+                          "name": "StartTrial"
+                        },
+                        {
+                          "kind": "subscription_start",
+                          "name": "Subscribe"
+                        },
+                        {
+                          "kind": "purchase",
+                          "name": "Purchase"
+                        }
+                      ],
+                      "id": "wcdest_ux8k2m5q9v3n7c1z4w6e0r2t",
+                      "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                      "network": "meta",
+                      "host": "shop.example.com",
+                      "isEnabled": true,
+                      "hasCredential": true,
+                      "enabledAt": "2026-03-02T10:00:00.000Z",
+                      "createdAt": "2026-03-02T10:00:00.000Z",
+                      "lastSentAt": "2026-03-14T09:45:03.000Z",
+                      "lastError": null,
+                      "lastErrorAt": null,
+                      "pausedUntil": null,
+                      "delivery": {
+                        "eligible": 31,
+                        "pending": 1,
+                        "acknowledged": 30,
+                        "withheld": 12,
+                        "withheldByReason": {
+                          "ad_consent_denied": 7,
+                          "not_selected": 5
+                        },
+                        "failed": 0,
+                        "failedByReason": {},
+                        "duplicates": 3
+                      }
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_query": {
+                    "summary": "invalid_query",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_query",
+                        "message": "The request query is invalid: Expected a finite number\n  at [\"limit\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the project's website destinations with seven days of delivery counts and reasons. Needs `project:ads:read`."
+      }
+    },
+    "/api/v1/projects/{projectId}/web-conversion-destinations/{destinationKey}": {
+      "put": {
+        "tags": ["web_conversion_destinations"],
+        "operationId": "web_conversion_destinations.upsert",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "destinationKey",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The network and the website's host, such as meta_shop.example.com.",
+              "example": "meta_shop.example.com"
+            },
+            "required": true,
+            "description": "The network and the website's host, such as meta_shop.example.com.",
+            "example": "meta_shop.example.com"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Server delivery of one website's payments to its Meta Pixel.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebConversionDestination"
+                },
+                "example": {
+                  "pixelId": "1234567890123456",
+                  "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"],
+                  "events": [
+                    {
+                      "kind": "trial_start",
+                      "name": "StartTrial"
+                    },
+                    {
+                      "kind": "subscription_start",
+                      "name": "Subscribe"
+                    },
+                    {
+                      "kind": "purchase",
+                      "name": "Purchase"
+                    }
+                  ],
+                  "id": "wcdest_ux8k2m5q9v3n7c1z4w6e0r2t",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "network": "meta",
+                  "host": "shop.example.com",
+                  "isEnabled": true,
+                  "hasCredential": true,
+                  "enabledAt": "2026-03-02T10:00:00.000Z",
+                  "createdAt": "2026-03-02T10:00:00.000Z",
+                  "lastSentAt": "2026-03-14T09:45:03.000Z",
+                  "lastError": null,
+                  "lastErrorAt": null,
+                  "pausedUntil": null,
+                  "delivery": {
+                    "eligible": 31,
+                    "pending": 1,
+                    "acknowledged": 30,
+                    "withheld": 12,
+                    "withheldByReason": {
+                      "ad_consent_denied": 7,
+                      "not_selected": 5
+                    },
+                    "failed": 0,
+                    "failedByReason": {},
+                    "duplicates": 3
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_web_conversion_destination": {
+                    "summary": "invalid_web_conversion_destination",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_web_conversion_destination",
+                        "message": "Choose at least one event to send.",
+                        "param": "events"
+                      }
+                    }
+                  },
+                  "encryption_unavailable": {
+                    "summary": "encryption_unavailable",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "encryption_unavailable",
+                        "message": "Configure encryption before saving a token or enabling delivery.",
+                        "param": "isEnabled"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "payment_provider_in_use": {
+                    "summary": "payment_provider_in_use",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "payment_provider_in_use",
+                        "message": "Store products of this payment provider are mapped to products; delete those mappings first."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Saves the destination of one website. Payments made before it is turned on, test payments and imports are never sent. While it sends paid charges, Purchases only leaves the chosen payment providers' charges to it. Fails with `invalid_request` (`invalid_web_conversion_destination` or `encryption_unavailable`) and `conflict` (`payment_provider_in_use`) when another website already sends a chosen provider's payments. Needs `project:ads:manage`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebConversionDestinationSettings"
+              },
+              "example": {
+                "pixelId": "1234567890123456",
+                "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"],
+                "events": [
+                  {
+                    "kind": "trial_start"
+                  },
+                  {
+                    "kind": "subscription_start"
+                  },
+                  {
+                    "kind": "purchase"
+                  }
+                ],
+                "isEnabled": true,
+                "credential": "EXAMPLE_TOKEN"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/web-conversion-destinations/{destinationId}": {
+      "delete": {
+        "tags": ["web_conversion_destinations"],
+        "operationId": "web_conversion_destinations.delete",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "destinationId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The destination's id, beginning with wcdest_.",
+              "example": "wcdest_ux8k2m5q9v3n7c1z4w6e0r2t"
+            },
+            "required": true,
+            "description": "The destination's id, beginning with wcdest_.",
+            "example": "wcdest_ux8k2m5q9v3n7c1z4w6e0r2t"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "web_conversion_destination_not_found": {
+                    "summary": "web_conversion_destination_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "web_conversion_destination_not_found",
+                        "message": "This project has no such website destination.",
+                        "param": "destinationId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Deletes the destination and stops what was waiting to be sent. Fails with `not_found` (`web_conversion_destination_not_found`). Needs `project:ads:manage`."
+      }
+    },
+    "/api/v1/projects/{projectId}/web-conversion-destinations/explain": {
+      "post": {
+        "tags": ["web_conversion_destinations"],
+        "operationId": "web_conversion_destinations.explain",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What settings would have sent, with consent and refunds as they are now. Nothing is sent.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebConversionPreview"
+                },
+                "example": {
+                  "range": {
+                    "start": "2026-03-07T10:00:00.000Z",
+                    "end": "2026-03-14T10:00:00.000Z"
+                  },
+                  "eligible": 1,
+                  "eligibleByKind": {
+                    "subscription_start": 1
+                  },
+                  "values": [
+                    {
+                      "currency": "USD",
+                      "amount": 999,
+                      "count": 1
+                    }
+                  ],
+                  "withheld": 1,
+                  "withheldByReason": {
+                    "not_selected": 1
+                  },
+                  "unreadable": 0,
+                  "isTruncated": false,
+                  "overlap": {
+                    "isPurchasesOnlyEnabled": true,
+                    "purchasesTakenFromPurchasesOnly": 2,
+                    "conflictingHosts": [],
+                    "appDestinationPlatforms": ["ios"]
+                  },
+                  "samples": [
+                    {
+                      "transactionId": "txn_m2k9d7f3x1q8w5e6r4t0y7u3",
+                      "kind": "subscription_start",
+                      "occurredAt": "2026-03-14T09:45:00.000Z",
+                      "eventName": "Subscribe",
+                      "eventId": "transaction:txn_m2k9d7f3x1q8w5e6r4t0y7u3",
+                      "currency": "USD",
+                      "value": 9.99,
+                      "reason": null
+                    },
+                    {
+                      "transactionId": "txn_c5v8b1n4m7k0j3h6g9f2d5s8",
+                      "kind": "renewal",
+                      "occurredAt": "2026-03-13T08:00:00.000Z",
+                      "eventName": "Purchase",
+                      "eventId": "transaction:txn_c5v8b1n4m7k0j3h6g9f2d5s8",
+                      "currency": "USD",
+                      "value": 9.99,
+                      "reason": "not_selected"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_body": {
+                    "summary": "invalid_body",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_body",
+                        "message": "The request body is invalid: Missing key\n  at [\"destinationKey\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Shows which recent payments the settings would have sent and why others would not. It saves nothing, sends nothing and needs no token. Needs `project:ads:read`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WebConversionExplainBody"
+              },
+              "example": {
+                "destinationKey": "meta_shop.example.com",
+                "pixelId": "1234567890123456",
+                "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"],
+                "events": [
+                  {
+                    "kind": "trial_start"
+                  },
+                  {
+                    "kind": "subscription_start"
+                  },
+                  {
+                    "kind": "purchase"
+                  }
+                ],
+                "days": 7
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/web-conversion-destinations/{destinationId}/events/{transactionId}": {
+      "get": {
+        "tags": ["web_conversion_destinations"],
+        "operationId": "web_conversion_destinations.getEvent",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "destinationId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The destination's id, beginning with wcdest_.",
+              "example": "wcdest_ux8k2m5q9v3n7c1z4w6e0r2t"
+            },
+            "required": true,
+            "description": "The destination's id, beginning with wcdest_.",
+            "example": "wcdest_ux8k2m5q9v3n7c1z4w6e0r2t"
+          },
+          {
+            "name": "transactionId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The payment's id in Voidhash, or the payment provider's own id of it.",
+              "example": "in_1QExampleInvoice"
+            },
+            "required": true,
+            "description": "The payment's id in Voidhash, or the payment provider's own id of it.",
+            "example": "txn_m2k9d7f3x1q8w5e6r4t0y7u3"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One payment under the name and id the server sends it with.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebConversionEvent"
+                },
+                "example": {
+                  "transactionId": "txn_m2k9d7f3x1q8w5e6r4t0y7u3",
+                  "kind": "subscription_start",
+                  "occurredAt": "2026-03-14T09:45:00.000Z",
+                  "eventName": "Subscribe",
+                  "eventId": "transaction:txn_m2k9d7f3x1q8w5e6r4t0y7u3",
+                  "pixelId": "1234567890123456",
+                  "currency": "USD",
+                  "value": 9.99,
+                  "isBrowserAllowed": true,
+                  "status": "sent",
+                  "reason": null
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "web_conversion_not_found": {
+                    "summary": "web_conversion_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "web_conversion_not_found",
+                        "message": "No event is recorded for this payment. A new payment takes a few seconds to arrive; try again, or check that this destination covers its payment provider.",
+                        "param": "transactionId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Reads the event name and id the server uses for one payment, for the browser Pixel to send the same ones so that Meta counts the payment once. Call it from your server, never from the browser. A new payment takes a few seconds to arrive. Fails with `not_found` (`web_conversion_not_found`) until then. Needs `project:ads:read`."
+      }
+    },
+    "/api/v1/projects/{projectId}/ad-measurement-scopes": {
+      "get": {
+        "tags": ["ad_measurement_scopes"],
+        "operationId": "ad_measurement_scopes.list",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+            },
+            "required": false,
+            "description": "Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page."
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "description": "How many items to return, from 1 to 100. Defaults to 50."
+            },
+            "required": false,
+            "description": "How many items to return, from 1 to 100. Defaults to 50."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of the list.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/AdMeasurementScope"
+                      },
+                      "description": "The items on this page, in list order."
+                    },
+                    "pageInfo": {
+                      "$ref": "#/components/schemas/PageInfo"
+                    }
+                  },
+                  "required": ["data", "pageInfo"],
+                  "additionalProperties": false,
+                  "description": "One page of the list."
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t",
+                      "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                      "name": "Web shop",
+                      "filters": {
+                        "pixelIds": ["1234567890123456"],
+                        "appIds": [],
+                        "hosts": ["shop.example.com"],
+                        "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"]
+                      },
+                      "createdAt": "2026-03-02T10:00:00.000Z",
+                      "updatedAt": "2026-03-02T10:00:00.000Z"
+                    }
+                  ],
+                  "pageInfo": {
+                    "endCursor": null,
+                    "hasNextPage": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_query": {
+                    "summary": "invalid_query",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_query",
+                        "message": "The request query is invalid: Expected a finite number\n  at [\"limit\"]"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Lists the project's measurement scopes by name. Needs `project:ads:read`."
+      },
+      "post": {
+        "tags": ["ad_measurement_scopes"],
+        "operationId": "ad_measurement_scopes.create",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Saved filters for the measurement report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdMeasurementScope"
+                },
+                "example": {
+                  "id": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "name": "Web shop",
+                  "filters": {
+                    "pixelIds": ["1234567890123456"],
+                    "appIds": [],
+                    "hosts": ["shop.example.com"],
+                    "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"]
+                  },
+                  "createdAt": "2026-03-02T10:00:00.000Z",
+                  "updatedAt": "2026-03-02T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_ad_measurement_scope": {
+                    "summary": "invalid_ad_measurement_scope",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_ad_measurement_scope",
+                        "message": "Name at least one Pixel, app, host or payment provider.",
+                        "param": "filters"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "ad_measurement_scope_name_taken": {
+                    "summary": "ad_measurement_scope_name_taken",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "ad_measurement_scope_name_taken",
+                        "message": "Another scope already has this name.",
+                        "param": "name"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Saves the Pixels, apps, hosts and payment providers of one website or app under a name. Fails with `invalid_request` (`invalid_ad_measurement_scope`) for filters that name nothing or a payment provider of another project, and `conflict` (`ad_measurement_scope_name_taken`). Needs `project:ads:manage`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateAdMeasurementScopeBody"
+              },
+              "example": {
+                "name": "Web shop",
+                "filters": {
+                  "pixelIds": ["1234567890123456"],
+                  "appIds": [],
+                  "hosts": ["shop.example.com"],
+                  "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"]
+                }
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/v1/projects/{projectId}/ad-measurement-scopes/{scopeId}": {
+      "patch": {
+        "tags": ["ad_measurement_scopes"],
+        "operationId": "ad_measurement_scopes.update",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "scopeId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The scope's id, beginning with admscope_.",
+              "example": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t"
+            },
+            "required": true,
+            "description": "The scope's id, beginning with admscope_.",
+            "example": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Saved filters for the measurement report.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdMeasurementScope"
+                },
+                "example": {
+                  "id": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t",
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "name": "Website",
+                  "filters": {
+                    "pixelIds": ["1234567890123456"],
+                    "appIds": [],
+                    "hosts": ["shop.example.com"],
+                    "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"]
+                  },
+                  "createdAt": "2026-03-02T10:00:00.000Z",
+                  "updatedAt": "2026-03-02T10:00:00.000Z"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_ad_measurement_scope": {
+                    "summary": "invalid_ad_measurement_scope",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_ad_measurement_scope",
+                        "message": "Name at least one Pixel, app, host or payment provider.",
+                        "param": "filters"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "ad_measurement_scope_not_found": {
+                    "summary": "ad_measurement_scope_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "ad_measurement_scope_not_found",
+                        "message": "This project has no such measurement scope.",
+                        "param": "scopeId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "ad_measurement_scope_name_taken": {
+                    "summary": "ad_measurement_scope_name_taken",
+                    "value": {
+                      "error": {
+                        "type": "conflict",
+                        "code": "ad_measurement_scope_name_taken",
+                        "message": "Another scope already has this name.",
+                        "param": "name"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Renames a scope or replaces its filters. Fails with `not_found` (`ad_measurement_scope_not_found`). Fails with `invalid_request` (`invalid_ad_measurement_scope`) for filters that name nothing or a payment provider of another project, and `conflict` (`ad_measurement_scope_name_taken`). Needs `project:ads:manage`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAdMeasurementScopeBody"
+              },
+              "example": {
+                "name": "Website"
+              }
+            }
+          },
+          "required": true
+        }
+      },
+      "delete": {
+        "tags": ["ad_measurement_scopes"],
+        "operationId": "ad_measurement_scopes.delete",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          },
+          {
+            "name": "scopeId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The scope's id, beginning with admscope_.",
+              "example": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t"
+            },
+            "required": true,
+            "description": "The scope's id, beginning with admscope_.",
+            "example": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t"
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "<No Content>"
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "ad_measurement_scope_not_found": {
+                    "summary": "ad_measurement_scope_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "ad_measurement_scope_not_found",
+                        "message": "This project has no such measurement scope.",
+                        "param": "scopeId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "`conflict`: the current state forbids it, or it already exists.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Deletes a scope. No data is deleted. Fails with `not_found` (`ad_measurement_scope_not_found`). Needs `project:ads:manage`."
+      }
+    },
     "/api/v1/projects/{projectId}/ads/campaigns": {
       "get": {
         "tags": ["ads"],
@@ -101108,6 +103286,346 @@
         }
       }
     },
+    "/api/v1/projects/{projectId}/ads/reports/measurement": {
+      "post": {
+        "tags": ["ads"],
+        "operationId": "ads.reportMeasurement",
+        "parameters": [
+          {
+            "name": "projectId",
+            "in": "path",
+            "schema": {
+              "type": "string",
+              "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to.",
+              "example": "proj_tz4a98xxat96iws9zmbrgj3a"
+            },
+            "required": true,
+            "description": "The project's id, `proj_...`. A secret key works only in the project it belongs to."
+          }
+        ],
+        "security": [
+          {
+            "secretKey": []
+          },
+          {
+            "cliToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Spend, platform-reported and measured outcomes of one part of a project's ads.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdsMeasurementReport"
+                },
+                "example": {
+                  "projectId": "proj_tz4a98xxat96iws9zmbrgj3a",
+                  "from": "2026-03-01",
+                  "to": "2026-03-14",
+                  "timezone": "Europe/Prague",
+                  "currency": "USD",
+                  "scope": {
+                    "id": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t",
+                    "name": "Web shop",
+                    "filters": {
+                      "pixelIds": ["1234567890123456"],
+                      "appIds": [],
+                      "hosts": ["shop.example.com"],
+                      "paymentProviderIds": ["prov_k3n8v5c2x7m1q9w4e6r0t2yz"]
+                    },
+                    "status": "matched"
+                  },
+                  "spend": {
+                    "matched": 12500,
+                    "outside": 8000,
+                    "unknown": 0,
+                    "wholeAccount": 20500
+                  },
+                  "platformReported": {
+                    "dateBasis": "ad_day",
+                    "impressions": 48200,
+                    "clicks": 910,
+                    "linkClicks": 702,
+                    "actions": [
+                      {
+                        "kind": "purchase",
+                        "count": 26,
+                        "value": 25974,
+                        "windows": [
+                          {
+                            "window": "7d_click",
+                            "count": 22,
+                            "value": 21978
+                          },
+                          {
+                            "window": "1d_view",
+                            "count": 4,
+                            "value": 3996
+                          }
+                        ]
+                      }
+                    ],
+                    "results": [
+                      {
+                        "type": "purchase",
+                        "count": 26,
+                        "spend": 12500
+                      }
+                    ],
+                    "attributionSettings": ["7d_click_1d_view"]
+                  },
+                  "measured": {
+                    "dateBasis": "acquisition_date",
+                    "attributionWindowDays": 30,
+                    "matched": {
+                      "visits": 640,
+                      "peopleAcquired": 88,
+                      "payingPeople": 21,
+                      "grossRevenue": 20979,
+                      "refunds": 999,
+                      "netRevenue": 19980
+                    },
+                    "outside": {
+                      "visits": 0,
+                      "peopleAcquired": 0,
+                      "payingPeople": 0,
+                      "grossRevenue": 0,
+                      "refunds": 0,
+                      "netRevenue": 0
+                    },
+                    "unknown": {
+                      "visits": 0,
+                      "peopleAcquired": 0,
+                      "payingPeople": 0,
+                      "grossRevenue": 0,
+                      "refunds": 0,
+                      "netRevenue": 0
+                    }
+                  },
+                  "matches": {
+                    "network": {
+                      "visits": 640,
+                      "peopleAcquired": 88,
+                      "payingPeople": 21,
+                      "grossRevenue": 20979,
+                      "refunds": 999,
+                      "netRevenue": 19980
+                    },
+                    "campaign": {
+                      "visits": 640,
+                      "peopleAcquired": 88,
+                      "payingPeople": 21,
+                      "grossRevenue": 20979,
+                      "refunds": 999,
+                      "netRevenue": 19980
+                    },
+                    "adSet": {
+                      "visits": 640,
+                      "peopleAcquired": 88,
+                      "payingPeople": 21,
+                      "grossRevenue": 20979,
+                      "refunds": 999,
+                      "netRevenue": 19980
+                    },
+                    "ad": {
+                      "visits": 0,
+                      "peopleAcquired": 0,
+                      "payingPeople": 0,
+                      "grossRevenue": 0,
+                      "refunds": 0,
+                      "netRevenue": 0
+                    }
+                  },
+                  "modeled": {
+                    "appleInstalls": null,
+                    "platformConversions": "included_not_separable"
+                  },
+                  "returnOnAdSpend": 1.5984,
+                  "campaigns": [
+                    {
+                      "id": "120210000000000001",
+                      "adAccountId": "ad_acct_k3m9x2c7v1b8n4q6w0e5r2t7",
+                      "name": "Spring launch",
+                      "status": "matched",
+                      "spend": {
+                        "matched": 12500,
+                        "outside": 0,
+                        "unknown": 0
+                      }
+                    }
+                  ],
+                  "properties": [
+                    {
+                      "kind": "pixel",
+                      "value": "1234567890123456",
+                      "spend": 12500
+                    }
+                  ],
+                  "gaps": [
+                    {
+                      "code": "ad_not_named",
+                      "unit": "people",
+                      "count": 88
+                    }
+                  ],
+                  "warnings": []
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "`invalid_request`: the request is malformed or breaks a rule; `param` names the field.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_report": {
+                    "summary": "invalid_report",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_report",
+                        "message": "Europe/Prag is not an IANA time zone."
+                      }
+                    }
+                  },
+                  "invalid_ad_measurement_scope": {
+                    "summary": "invalid_ad_measurement_scope",
+                    "value": {
+                      "error": {
+                        "type": "invalid_request",
+                        "code": "invalid_ad_measurement_scope",
+                        "message": "Name at least one Pixel, app, host or payment provider.",
+                        "param": "filters"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "`unauthenticated`: the credential is missing, invalid or expired.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "invalid_api_key": {
+                    "summary": "invalid_api_key",
+                    "value": {
+                      "error": {
+                        "type": "unauthenticated",
+                        "code": "invalid_api_key",
+                        "message": "This secret key is not valid."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "`permission_denied`: the credential cannot do this here.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "permission_denied": {
+                    "summary": "permission_denied",
+                    "value": {
+                      "error": {
+                        "type": "permission_denied",
+                        "code": "permission_denied",
+                        "message": "Insufficient permissions."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "`not_found`: the resource does not exist, or the credential cannot use its project or organization.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "ad_measurement_scope_not_found": {
+                    "summary": "ad_measurement_scope_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "ad_measurement_scope_not_found",
+                        "message": "This project has no such measurement scope.",
+                        "param": "scopeId"
+                      }
+                    }
+                  },
+                  "project_not_found": {
+                    "summary": "project_not_found",
+                    "value": {
+                      "error": {
+                        "type": "not_found",
+                        "code": "project_not_found",
+                        "message": "There is no app proj_tz4a98xxat96iws9zmbrgj3a, or this credential cannot use it.",
+                        "param": "projectId"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "`internal`: something failed on our side. Retry safe requests with backoff.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiError"
+                },
+                "examples": {
+                  "internal_error": {
+                    "summary": "internal_error",
+                    "value": {
+                      "error": {
+                        "type": "internal",
+                        "code": "internal_error",
+                        "message": "Something went wrong on our side. Try again, and contact support with the Request-Id header if it keeps failing."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Compares the spend, platform-reported and measured outcomes of one website or app, says how surely each belongs to it, and names what keeps the two sides from agreeing. Platform-reported, measured and modeled numbers are never added together, and what is not known is null. Money is in minor units of `currency`. Fails with `invalid_request` (`invalid_report` or `invalid_ad_measurement_scope`) and `not_found` (`ad_measurement_scope_not_found`). Needs `project:ads:read` and `project:analytics:read`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdsMeasurementReportBody"
+              },
+              "example": {
+                "from": "2026-03-01",
+                "to": "2026-03-14",
+                "scopeId": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
     "/api/v1/projects/{projectId}/ads/reports/creatives": {
       "post": {
         "tags": ["ads"],
@@ -108215,6 +110733,909 @@
         "required": ["from", "to"],
         "additionalProperties": false
       },
+      "AdsMeasurementReport": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "The project it belongs to."
+          },
+          "from": {
+            "type": "string",
+            "description": "First day."
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day, included."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone days are cut in."
+          },
+          "currency": {
+            "type": "string",
+            "description": "ISO 4217 currency of every amount."
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "description": "The saved scope, or null.",
+                "nullable": true,
+                "type": "string"
+              },
+              "name": {
+                "description": "Its name, or null.",
+                "nullable": true,
+                "type": "string"
+              },
+              "filters": {
+                "$ref": "#/components/schemas/AdMeasurementFilters"
+              },
+              "status": {
+                "type": "string",
+                "description": "whole_account without filters on ads, matched, mixed when a campaign also promotes something else, or unknown when some ads' property is not known."
+              }
+            },
+            "required": ["id", "name", "filters", "status"],
+            "additionalProperties": false,
+            "description": "What the report covers and how surely."
+          },
+          "spend": {
+            "type": "object",
+            "properties": {
+              "matched": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Spend on ads known to promote what the scope names, in minor units of the report's currency."
+              },
+              "outside": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Spend on ads known to promote something else, in minor units of the report's currency."
+              },
+              "unknown": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Spend on ads whose Pixel, app or host is not known, in minor units of the report's currency."
+              },
+              "wholeAccount": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "All spend of the ad accounts, in minor units of the report's currency."
+              }
+            },
+            "required": ["matched", "outside", "unknown", "wholeAccount"],
+            "additionalProperties": false,
+            "description": "Spend by whether it belongs to the scope."
+          },
+          "platformReported": {
+            "type": "object",
+            "properties": {
+              "dateBasis": {
+                "type": "string",
+                "description": "ad_day: counted on the day of the ad, not of the conversion."
+              },
+              "impressions": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Impressions."
+              },
+              "clicks": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "All clicks."
+              },
+              "linkClicks": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Clicks on links."
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "description": "The kind of action, such as purchase."
+                    },
+                    "count": {
+                      "type": "number",
+                      "description": "How many the platform reports."
+                    },
+                    "value": {
+                      "description": "Their value in minor units of the report's currency, or null when not reported for every day.",
+                      "nullable": true,
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991
+                    },
+                    "windows": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "window": {
+                            "type": "string",
+                            "description": "7d_click or 1d_view."
+                          },
+                          "count": {
+                            "description": "Actions in the window, or null when not read.",
+                            "nullable": true,
+                            "type": "number"
+                          },
+                          "value": {
+                            "description": "Their value in minor units, or null when not read.",
+                            "nullable": true,
+                            "type": "integer",
+                            "minimum": -9007199254740991,
+                            "maximum": 9007199254740991
+                          }
+                        },
+                        "required": ["window", "count", "value"],
+                        "additionalProperties": false
+                      },
+                      "description": "The same actions by explicit attribution window."
+                    }
+                  },
+                  "required": ["kind", "count", "value", "windows"],
+                  "additionalProperties": false
+                },
+                "description": "Every action the platform credits, whether or not ads were optimized for it."
+              },
+              "results": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "description": "What the ads were optimized for, or null when not known.",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "count": {
+                      "description": "Results of that kind, or null when not known.",
+                      "nullable": true,
+                      "type": "number"
+                    },
+                    "spend": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Spend of the ads optimized for it, in minor units of the report's currency."
+                    }
+                  },
+                  "required": ["type", "count", "spend"],
+                  "additionalProperties": false
+                },
+                "description": "Optimization results. They are part of the actions, not extra."
+              },
+              "attributionSettings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The ad sets' attribution settings the default counts follow."
+              }
+            },
+            "required": [
+              "dateBasis",
+              "impressions",
+              "clicks",
+              "linkClicks",
+              "actions",
+              "results",
+              "attributionSettings"
+            ],
+            "additionalProperties": false,
+            "description": "What the ad platforms say of the ads in scope."
+          },
+          "measured": {
+            "type": "object",
+            "properties": {
+              "dateBasis": {
+                "type": "string",
+                "description": "acquisition_date: people by the day an ad brought them in."
+              },
+              "attributionWindowDays": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Days a payment may follow the ad's visit or install."
+              },
+              "matched": {
+                "$ref": "#/components/schemas/AdsMeasuredOutcomes"
+              },
+              "outside": {
+                "$ref": "#/components/schemas/AdsMeasuredOutcomes_1"
+              },
+              "unknown": {
+                "$ref": "#/components/schemas/AdsMeasuredOutcomes_2"
+              }
+            },
+            "required": ["dateBasis", "attributionWindowDays", "matched", "outside", "unknown"],
+            "additionalProperties": false,
+            "description": "What Voidhash measured. Nothing here is estimated."
+          },
+          "matches": {
+            "type": "object",
+            "properties": {
+              "network": {
+                "$ref": "#/components/schemas/AdsMeasuredOutcomes_3"
+              },
+              "campaign": {
+                "$ref": "#/components/schemas/AdsMeasuredOutcomes_4"
+              },
+              "adSet": {
+                "$ref": "#/components/schemas/AdsMeasuredOutcomes_5"
+              },
+              "ad": {
+                "$ref": "#/components/schemas/AdsMeasuredOutcomes_6"
+              }
+            },
+            "required": ["network", "campaign", "adSet", "ad"],
+            "additionalProperties": false,
+            "description": "The same people by how precisely their ad is known. Each level is part of the one above it."
+          },
+          "modeled": {
+            "type": "object",
+            "properties": {
+              "appleInstalls": {
+                "description": "Installs Apple reported in aggregate, naming nobody. Null without any postback.",
+                "nullable": true,
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991
+              },
+              "platformConversions": {
+                "type": "string",
+                "description": "included_not_separable when the platform's counts include conversions it modeled and does not say how many, or not_reported."
+              }
+            },
+            "required": ["appleInstalls", "platformConversions"],
+            "additionalProperties": false,
+            "description": "Estimated or grouped numbers. They are part of no measured number."
+          },
+          "returnOnAdSpend": {
+            "description": "Measured net revenue over spend. Null while the scope is mixed or unknown, or revenue and spend cover different things.",
+            "nullable": true,
+            "type": "number"
+          },
+          "campaigns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The platform's campaign id."
+                },
+                "adAccountId": {
+                  "type": "string",
+                  "description": "The connected ad account."
+                },
+                "name": {
+                  "description": "Its name, or null.",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "description": "matched, outside, mixed or unknown."
+                },
+                "spend": {
+                  "type": "object",
+                  "properties": {
+                    "matched": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Spend on ads known to promote what the scope names, in minor units of the report's currency."
+                    },
+                    "outside": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Spend on ads known to promote something else, in minor units of the report's currency."
+                    },
+                    "unknown": {
+                      "type": "integer",
+                      "minimum": -9007199254740991,
+                      "maximum": 9007199254740991,
+                      "description": "Spend on ads whose Pixel, app or host is not known, in minor units of the report's currency."
+                    }
+                  },
+                  "required": ["matched", "outside", "unknown"],
+                  "additionalProperties": false,
+                  "description": "Its spend."
+                }
+              },
+              "required": ["id", "adAccountId", "name", "status", "spend"],
+              "additionalProperties": false
+            },
+            "description": "Campaigns that delivered, the largest spend first."
+          },
+          "properties": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "pixel, app or host."
+                },
+                "value": {
+                  "type": "string",
+                  "description": "The id or host."
+                },
+                "spend": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "Spend on ads promoting it, in minor units of the report's currency."
+                }
+              },
+              "required": ["kind", "value", "spend"],
+              "additionalProperties": false
+            },
+            "description": "What the delivering ads promote. An ad can count for several."
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "What is missing, such as ad_not_named or app_did_not_report."
+                },
+                "unit": {
+                  "type": "string",
+                  "description": "What is counted: people, installs, payments, postbacks, visits, conversions or revenue."
+                },
+                "count": {
+                  "description": "How many, or minor units for revenue. Null when the gap exists but its size is not known.",
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["code", "unit", "count"],
+              "additionalProperties": false
+            },
+            "description": "What keeps the two sides from agreeing, only as far as it was seen."
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "A stable code."
+                },
+                "message": {
+                  "type": "string",
+                  "description": "What it means here."
+                }
+              },
+              "required": ["code", "message"],
+              "additionalProperties": false
+            },
+            "description": "What to know before comparing the numbers."
+          }
+        },
+        "required": [
+          "projectId",
+          "from",
+          "to",
+          "timezone",
+          "currency",
+          "scope",
+          "spend",
+          "platformReported",
+          "measured",
+          "matches",
+          "modeled",
+          "returnOnAdSpend",
+          "campaigns",
+          "properties",
+          "gaps",
+          "warnings"
+        ],
+        "additionalProperties": false,
+        "description": "Spend, platform-reported and measured outcomes of one part of a project's ads."
+      },
+      "AdsMeasuredOutcomes_6": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Visits with the ad's click id or tags."
+          },
+          "peopleAcquired": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "People first brought in by an ad."
+          },
+          "payingPeople": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those who have paid."
+          },
+          "grossRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid, in minor units of the report's currency."
+          },
+          "refunds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they were refunded, in minor units of the report's currency."
+          },
+          "netRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid less refunds, in minor units of the report's currency."
+          }
+        },
+        "required": [
+          "visits",
+          "peopleAcquired",
+          "payingPeople",
+          "grossRevenue",
+          "refunds",
+          "netRevenue"
+        ],
+        "additionalProperties": false,
+        "description": "Those whose link also named its ad."
+      },
+      "AdsMeasuredOutcomes_5": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Visits with the ad's click id or tags."
+          },
+          "peopleAcquired": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "People first brought in by an ad."
+          },
+          "payingPeople": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those who have paid."
+          },
+          "grossRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid, in minor units of the report's currency."
+          },
+          "refunds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they were refunded, in minor units of the report's currency."
+          },
+          "netRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid less refunds, in minor units of the report's currency."
+          }
+        },
+        "required": [
+          "visits",
+          "peopleAcquired",
+          "payingPeople",
+          "grossRevenue",
+          "refunds",
+          "netRevenue"
+        ],
+        "additionalProperties": false,
+        "description": "Those whose link also named its ad set."
+      },
+      "AdsMeasuredOutcomes_4": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Visits with the ad's click id or tags."
+          },
+          "peopleAcquired": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "People first brought in by an ad."
+          },
+          "payingPeople": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those who have paid."
+          },
+          "grossRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid, in minor units of the report's currency."
+          },
+          "refunds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they were refunded, in minor units of the report's currency."
+          },
+          "netRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid less refunds, in minor units of the report's currency."
+          }
+        },
+        "required": [
+          "visits",
+          "peopleAcquired",
+          "payingPeople",
+          "grossRevenue",
+          "refunds",
+          "netRevenue"
+        ],
+        "additionalProperties": false,
+        "description": "Those whose link also named a campaign of the ad accounts."
+      },
+      "AdsMeasuredOutcomes_3": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Visits with the ad's click id or tags."
+          },
+          "peopleAcquired": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "People first brought in by an ad."
+          },
+          "payingPeople": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those who have paid."
+          },
+          "grossRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid, in minor units of the report's currency."
+          },
+          "refunds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they were refunded, in minor units of the report's currency."
+          },
+          "netRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid less refunds, in minor units of the report's currency."
+          }
+        },
+        "required": [
+          "visits",
+          "peopleAcquired",
+          "payingPeople",
+          "grossRevenue",
+          "refunds",
+          "netRevenue"
+        ],
+        "additionalProperties": false,
+        "description": "Everyone with a connected ad network's click id or tags."
+      },
+      "AdsMeasuredOutcomes_2": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Visits with the ad's click id or tags."
+          },
+          "peopleAcquired": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "People first brought in by an ad."
+          },
+          "payingPeople": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those who have paid."
+          },
+          "grossRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid, in minor units of the report's currency."
+          },
+          "refunds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they were refunded, in minor units of the report's currency."
+          },
+          "netRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid less refunds, in minor units of the report's currency."
+          }
+        },
+        "required": [
+          "visits",
+          "peopleAcquired",
+          "payingPeople",
+          "grossRevenue",
+          "refunds",
+          "netRevenue"
+        ],
+        "additionalProperties": false,
+        "description": "People brought by the connected networks, by which ads is not known."
+      },
+      "AdsMeasuredOutcomes_1": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Visits with the ad's click id or tags."
+          },
+          "peopleAcquired": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "People first brought in by an ad."
+          },
+          "payingPeople": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those who have paid."
+          },
+          "grossRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid, in minor units of the report's currency."
+          },
+          "refunds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they were refunded, in minor units of the report's currency."
+          },
+          "netRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid less refunds, in minor units of the report's currency."
+          }
+        },
+        "required": [
+          "visits",
+          "peopleAcquired",
+          "payingPeople",
+          "grossRevenue",
+          "refunds",
+          "netRevenue"
+        ],
+        "additionalProperties": false,
+        "description": "People brought by other ads."
+      },
+      "AdsMeasuredOutcomes": {
+        "type": "object",
+        "properties": {
+          "visits": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Visits with the ad's click id or tags."
+          },
+          "peopleAcquired": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "People first brought in by an ad."
+          },
+          "payingPeople": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those who have paid."
+          },
+          "grossRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid, in minor units of the report's currency."
+          },
+          "refunds": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they were refunded, in minor units of the report's currency."
+          },
+          "netRevenue": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "What they paid less refunds, in minor units of the report's currency."
+          }
+        },
+        "required": [
+          "visits",
+          "peopleAcquired",
+          "payingPeople",
+          "grossRevenue",
+          "refunds",
+          "netRevenue"
+        ],
+        "additionalProperties": false,
+        "description": "People brought by ads of the scope."
+      },
+      "AdMeasurementFilters": {
+        "type": "object",
+        "properties": {
+          "pixelIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Pixel ids."
+            }
+          },
+          "appIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Bundle ids, package names or numeric App Store ids."
+            }
+          },
+          "hosts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Website hosts, such as shop.example.com."
+            }
+          },
+          "paymentProviderIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Payment provider ids. They narrow revenue, never spend."
+            }
+          }
+        },
+        "required": ["pixelIds", "appIds", "hosts", "paymentProviderIds"],
+        "additionalProperties": false,
+        "description": "Filters in use. An empty list does not filter."
+      },
+      "AdsMeasurementReportBody": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First day, YYYY-MM-DD in the report's time zone.",
+            "example": "2026-03-01"
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day, YYYY-MM-DD, included.",
+            "example": "2026-03-14"
+          },
+          "scopeId": {
+            "nullable": true,
+            "type": "string",
+            "description": "A saved scope. Give it or filters, not both."
+          },
+          "filters": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdMeasurementFiltersInput"
+              }
+            ]
+          },
+          "adAccountIds": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Ad accounts to read. Defaults to every connected one."
+          },
+          "currency": {
+            "nullable": true,
+            "type": "string",
+            "description": "ISO 4217 currency of the report. Defaults to the ad accounts' currency."
+          },
+          "timezone": {
+            "nullable": true,
+            "type": "string",
+            "description": "IANA time zone days are cut in. Defaults to the ad accounts' time zone."
+          }
+        },
+        "required": ["from", "to"],
+        "additionalProperties": false,
+        "description": "What to compare, and when."
+      },
+      "AdMeasurementFiltersInput": {
+        "type": "object",
+        "properties": {
+          "pixelIds": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Promoted Meta Pixel ids."
+          },
+          "appIds": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Promoted apps: bundle ids, package names or numeric App Store ids."
+          },
+          "hosts": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Hosts ads lead to, such as shop.example.com. Subdomains count only when named."
+          },
+          "paymentProviderIds": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Payment providers revenue is read from. They never narrow spend."
+          }
+        },
+        "additionalProperties": false,
+        "description": "Which ads and revenue to compare. A website ad has to match the Pixels and the hosts given, an app ad the apps."
+      },
       "AdsPerformanceReportJsonEncoding": {
         "type": "object",
         "properties": {
@@ -110438,6 +113859,599 @@
         "type": "string",
         "enum": ["awareness", "traffic", "engagement", "leads", "app_promotion", "sales"],
         "description": "What a new campaign is to achieve: `awareness`, `traffic`, `engagement`, `leads`, `app_promotion` or `sales`."
+      },
+      "AdMeasurementScope": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The scope's id, beginning with admscope_.",
+            "example": "admscope_ux8k2m5q9v3n7c1z4w6e0r2t"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "The project it belongs to."
+          },
+          "name": {
+            "type": "string",
+            "description": "Its name, unique in the project."
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AdMeasurementFilters"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO 8601 time it was created."
+          },
+          "updatedAt": {
+            "type": "string",
+            "description": "ISO 8601 time it last changed."
+          }
+        },
+        "required": ["id", "projectId", "name", "filters", "createdAt", "updatedAt"],
+        "additionalProperties": false,
+        "description": "Saved filters for the measurement report."
+      },
+      "UpdateAdMeasurementScopeBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "nullable": true,
+            "type": "string",
+            "description": "Its name, up to 100 characters and unique in the project."
+          },
+          "filters": {
+            "nullable": true,
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/AdMeasurementFiltersInput"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "description": "What to change. Filters replace all of the earlier ones."
+      },
+      "CreateAdMeasurementScopeBody": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Its name, up to 100 characters and unique in the project."
+          },
+          "filters": {
+            "$ref": "#/components/schemas/AdMeasurementFiltersInput"
+          }
+        },
+        "required": ["name", "filters"],
+        "additionalProperties": false,
+        "description": "A named set of filters."
+      },
+      "WebConversionEvent": {
+        "type": "object",
+        "properties": {
+          "transactionId": {
+            "type": "string",
+            "description": "The payment's id in Voidhash."
+          },
+          "kind": {
+            "type": "string",
+            "description": "The kind of payment."
+          },
+          "occurredAt": {
+            "type": "string",
+            "description": "ISO 8601 time of the payment."
+          },
+          "eventName": {
+            "type": "string",
+            "description": "The name to send from the browser Pixel."
+          },
+          "eventId": {
+            "type": "string",
+            "description": "The id to send from the browser Pixel as eventID."
+          },
+          "pixelId": {
+            "type": "string",
+            "description": "The Pixel to send it to."
+          },
+          "currency": {
+            "description": "ISO 4217 currency of the value, or null without a charge.",
+            "nullable": true,
+            "type": "string"
+          },
+          "value": {
+            "description": "The amount charged as Meta expects it, a decimal such as 9.99. Null without a charge.",
+            "nullable": true,
+            "type": "number"
+          },
+          "isBrowserAllowed": {
+            "type": "boolean",
+            "description": "Whether the browser may send it now. False without ads consent, after a refund and for renewals."
+          },
+          "status": {
+            "type": "string",
+            "description": "Server delivery: pending, sent, withheld, refused or expired."
+          },
+          "reason": {
+            "description": "Why it is withheld or failed, or null.",
+            "nullable": true,
+            "type": "string"
+          }
+        },
+        "required": [
+          "transactionId",
+          "kind",
+          "occurredAt",
+          "eventName",
+          "eventId",
+          "pixelId",
+          "currency",
+          "value",
+          "isBrowserAllowed",
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "description": "One payment under the name and id the server sends it with."
+      },
+      "WebConversionPreview": {
+        "type": "object",
+        "properties": {
+          "range": {
+            "type": "object",
+            "properties": {
+              "start": {
+                "type": "string",
+                "description": "ISO 8601 start."
+              },
+              "end": {
+                "type": "string",
+                "description": "ISO 8601 end."
+              }
+            },
+            "required": ["start", "end"],
+            "additionalProperties": false,
+            "description": "The time read."
+          },
+          "eligible": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Payments that would have been sent."
+          },
+          "eligibleByKind": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "Those payments by kind."
+          },
+          "values": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "currency": {
+                  "type": "string",
+                  "description": "ISO 4217 currency."
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "Total in minor units of the currency."
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991,
+                  "description": "Payments in it."
+                }
+              },
+              "required": ["currency", "amount", "count"],
+              "additionalProperties": false
+            },
+            "description": "What would have been reported, one entry per currency."
+          },
+          "withheld": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Payments that would not have been sent."
+          },
+          "withheldByReason": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": -9007199254740991,
+              "maximum": 9007199254740991
+            },
+            "description": "Those payments by reason, such as not_selected or reversed."
+          },
+          "unreadable": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Payments whose record could not be read, counted in neither."
+          },
+          "isTruncated": {
+            "type": "boolean",
+            "description": "Whether only the latest payments were read."
+          },
+          "overlap": {
+            "type": "object",
+            "properties": {
+              "isPurchasesOnlyEnabled": {
+                "type": "boolean",
+                "description": "Whether the project also sends every purchase through Purchases only."
+              },
+              "purchasesTakenFromPurchasesOnly": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Payments of the range Purchases only would stop sending, because this destination decides about them."
+              },
+              "conflictingHosts": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Other enabled websites that already send a chosen payment provider's payments."
+              },
+              "appDestinationPlatforms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "App platforms with a destination of their own. Their payments stay with them."
+              }
+            },
+            "required": [
+              "isPurchasesOnlyEnabled",
+              "purchasesTakenFromPurchasesOnly",
+              "conflictingHosts",
+              "appDestinationPlatforms"
+            ],
+            "additionalProperties": false,
+            "description": "Other delivery to the same network. No payment is sent by two."
+          },
+          "samples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "transactionId": {
+                  "type": "string",
+                  "description": "The payment's id."
+                },
+                "kind": {
+                  "type": "string",
+                  "description": "The kind of payment, or unknown."
+                },
+                "occurredAt": {
+                  "type": "string",
+                  "description": "ISO 8601 time of the payment."
+                },
+                "eventName": {
+                  "description": "The event name, or null when not read.",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "eventId": {
+                  "description": "The event id, or null when not read.",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "currency": {
+                  "description": "ISO 4217 currency, or null.",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "value": {
+                  "description": "The decimal amount, or null.",
+                  "nullable": true,
+                  "type": "number"
+                },
+                "reason": {
+                  "description": "Why it would be withheld, or null when it would be sent.",
+                  "nullable": true,
+                  "type": "string"
+                }
+              },
+              "required": [
+                "transactionId",
+                "kind",
+                "occurredAt",
+                "eventName",
+                "eventId",
+                "currency",
+                "value",
+                "reason"
+              ],
+              "additionalProperties": false
+            },
+            "description": "The latest payments."
+          }
+        },
+        "required": [
+          "range",
+          "eligible",
+          "eligibleByKind",
+          "values",
+          "withheld",
+          "withheldByReason",
+          "unreadable",
+          "isTruncated",
+          "overlap",
+          "samples"
+        ],
+        "additionalProperties": false,
+        "description": "What settings would have sent, with consent and refunds as they are now. Nothing is sent."
+      },
+      "WebConversionExplainBody": {
+        "type": "object",
+        "properties": {
+          "destinationKey": {
+            "type": "string",
+            "description": "The network and the website's host, such as meta_shop.example.com.",
+            "example": "meta_shop.example.com"
+          },
+          "pixelId": {
+            "type": "string",
+            "description": "The numeric id of the Meta Pixel (dataset) the website uses.",
+            "example": "1234567890123456"
+          },
+          "paymentProviderIds": {
+            "$ref": "#/components/schemas/WebConversionPaymentProviderIds"
+          },
+          "events": {
+            "$ref": "#/components/schemas/WebConversionEventSelection"
+          },
+          "days": {
+            "nullable": true,
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "How many days of payments to read, 1 to 30. Defaults to 7."
+          }
+        },
+        "required": ["destinationKey", "pixelId", "paymentProviderIds", "events"],
+        "additionalProperties": false,
+        "description": "Settings to try, saved or not."
+      },
+      "WebConversionEventSelection": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "description": "One of trial_start, subscription_start, purchase or renewal. subscription_start is the first paid charge of a subscription, including the one a trial turns into."
+            },
+            "name": {
+              "nullable": true,
+              "type": "string",
+              "description": "Only for subscription_start: Purchase, to send it as Purchase instead of Subscribe."
+            }
+          },
+          "required": ["kind"],
+          "additionalProperties": false
+        },
+        "description": "The payments to send. Kinds left out are not sent. Replaces the earlier choice."
+      },
+      "WebConversionPaymentProviderIds": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "description": "The payment providers whose payments happen on this website, such as its Stripe account. App Store and Google Play purchases belong to an app destination."
+      },
+      "WebConversionDestination": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The destination's id, beginning with wcdest_.",
+            "example": "wcdest_ux8k2m5q9v3n7c1z4w6e0r2t"
+          },
+          "projectId": {
+            "type": "string",
+            "description": "The project it belongs to."
+          },
+          "network": {
+            "type": "string",
+            "description": "The ad network, meta."
+          },
+          "host": {
+            "type": "string",
+            "description": "The website's host."
+          },
+          "pixelId": {
+            "type": "string",
+            "description": "The numeric id of the Meta Pixel (dataset) the website uses.",
+            "example": "1234567890123456"
+          },
+          "paymentProviderIds": {
+            "$ref": "#/components/schemas/WebConversionPaymentProviderIds"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string",
+                  "description": "The kind of payment."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "The event name it is sent under. A browser Pixel must use the same one."
+                }
+              },
+              "required": ["kind", "name"],
+              "additionalProperties": false
+            },
+            "description": "The payments it sends."
+          },
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Whether new payments are sent."
+          },
+          "hasCredential": {
+            "type": "boolean",
+            "description": "Whether an access token is stored."
+          },
+          "enabledAt": {
+            "description": "ISO 8601 time from which payments are sent, or null while off. Earlier payments never are.",
+            "nullable": true,
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "description": "ISO 8601 time it was created."
+          },
+          "lastSentAt": {
+            "description": "ISO 8601 time Meta last accepted an event, or null.",
+            "nullable": true,
+            "type": "string"
+          },
+          "lastError": {
+            "description": "Code of the last delivery problem, or null when healthy.",
+            "nullable": true,
+            "type": "string"
+          },
+          "lastErrorAt": {
+            "description": "ISO 8601 time of that problem, or null.",
+            "nullable": true,
+            "type": "string"
+          },
+          "pausedUntil": {
+            "description": "ISO 8601 time sending resumes, or null when not paused.",
+            "nullable": true,
+            "type": "string"
+          },
+          "delivery": {
+            "type": "object",
+            "properties": {
+              "eligible": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Payments that could be sent: pending, acknowledged or failed."
+              },
+              "pending": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Payments waiting to be sent or retried."
+              },
+              "acknowledged": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Events Meta accepted."
+              },
+              "withheld": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Payments not sent on purpose."
+              },
+              "withheldByReason": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "description": "Withheld payments by reason, such as no_ad_data_sharing."
+              },
+              "failed": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Payments Meta refused or that could not be sent in time."
+              },
+              "failedByReason": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                },
+                "description": "Failed payments by reason."
+              },
+              "duplicates": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "Repeated reports of a payment already recorded, sent once."
+              }
+            },
+            "required": [
+              "eligible",
+              "pending",
+              "acknowledged",
+              "withheld",
+              "withheldByReason",
+              "failed",
+              "failedByReason",
+              "duplicates"
+            ],
+            "additionalProperties": false,
+            "description": "Payments recorded in the last seven days."
+          }
+        },
+        "required": [
+          "id",
+          "projectId",
+          "network",
+          "host",
+          "pixelId",
+          "paymentProviderIds",
+          "events",
+          "isEnabled",
+          "hasCredential",
+          "enabledAt",
+          "createdAt",
+          "lastSentAt",
+          "lastError",
+          "lastErrorAt",
+          "pausedUntil",
+          "delivery"
+        ],
+        "additionalProperties": false,
+        "description": "Server delivery of one website's payments to its Meta Pixel."
+      },
+      "WebConversionDestinationSettings": {
+        "type": "object",
+        "properties": {
+          "pixelId": {
+            "type": "string",
+            "description": "The numeric id of the Meta Pixel (dataset) the website uses.",
+            "example": "1234567890123456"
+          },
+          "paymentProviderIds": {
+            "$ref": "#/components/schemas/WebConversionPaymentProviderIds"
+          },
+          "events": {
+            "$ref": "#/components/schemas/WebConversionEventSelection"
+          },
+          "isEnabled": {
+            "type": "boolean",
+            "description": "Whether to send. Turning it on sends payments made from now on."
+          },
+          "credential": {
+            "nullable": true,
+            "description": "Write-only Meta access token, up to 4096 characters. Omit it to keep the stored one, or send null to remove it while off.",
+            "type": "string"
+          }
+        },
+        "required": ["pixelId", "paymentProviderIds", "events", "isEnabled"],
+        "additionalProperties": false,
+        "description": "Which payments of the website to send."
       },
       "AdConversionMapping": {
         "type": "object",
@@ -125776,6 +129790,380 @@
         "required": ["productId", "configuration"],
         "additionalProperties": false
       },
+      "PaymentCoverageReport": {
+        "type": "object",
+        "properties": {
+          "projectId": {
+            "type": "string",
+            "description": "The project it belongs to."
+          },
+          "from": {
+            "type": "string",
+            "description": "First day."
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day, included."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA time zone days are cut in."
+          },
+          "start": {
+            "type": "string",
+            "description": "ISO 8601 instant the range starts."
+          },
+          "end": {
+            "type": "string",
+            "description": "ISO 8601 instant it ends, not included."
+          },
+          "dateBasis": {
+            "type": "string",
+            "description": "transaction_date: payments by when they were made, not by signup."
+          },
+          "isTruncated": {
+            "type": "boolean",
+            "description": "Whether only the latest payments or refunds were checked."
+          },
+          "totals": {
+            "type": "object",
+            "properties": {
+              "payments": {
+                "$ref": "#/components/schemas/PaymentCoveragePayments"
+              },
+              "refunds": {
+                "$ref": "#/components/schemas/PaymentCoverageRefunds"
+              }
+            },
+            "required": ["payments", "refunds"],
+            "additionalProperties": false,
+            "description": "All providers together."
+          },
+          "providers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The payment provider's id."
+                },
+                "type": {
+                  "type": "string",
+                  "description": "app_store, google_play, stripe or payment_source."
+                },
+                "name": {
+                  "type": "string",
+                  "description": "Its name."
+                },
+                "isEnabled": {
+                  "type": "boolean",
+                  "description": "Whether it is connected and on."
+                },
+                "payments": {
+                  "$ref": "#/components/schemas/PaymentCoveragePayments"
+                },
+                "refunds": {
+                  "$ref": "#/components/schemas/PaymentCoverageRefunds"
+                },
+                "notifications": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "description": "receiving; behind when payments are more than a day newer than the last notification; never; or not_applicable."
+                    },
+                    "firstArrivedAt": {
+                      "description": "ISO 8601 time of the first one, or null.",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lastArrivedAt": {
+                      "description": "ISO 8601 time of the last one, or null.",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lastTestAt": {
+                      "description": "ISO 8601 time of the last test one, or null.",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "lastPaymentAt": {
+                      "description": "ISO 8601 time of the last payment, or null.",
+                      "nullable": true,
+                      "type": "string"
+                    },
+                    "waiting": {
+                      "type": "object",
+                      "properties": {
+                        "unmappedProduct": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "For the store product to be mapped."
+                        },
+                        "awaitingApp": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "For the app to report the purchase."
+                        },
+                        "awaitingPayment": {
+                          "type": "integer",
+                          "minimum": -9007199254740991,
+                          "maximum": 9007199254740991,
+                          "description": "For the payment they are about."
+                        },
+                        "oldestAt": {
+                          "description": "ISO 8601 time the oldest arrived, or null.",
+                          "nullable": true,
+                          "type": "string"
+                        }
+                      },
+                      "required": ["unmappedProduct", "awaitingApp", "awaitingPayment", "oldestAt"],
+                      "additionalProperties": false,
+                      "description": "Notifications received but not applied yet."
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "firstArrivedAt",
+                    "lastArrivedAt",
+                    "lastTestAt",
+                    "lastPaymentAt",
+                    "waiting"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The provider's production notifications."
+                }
+              },
+              "required": [
+                "id",
+                "type",
+                "name",
+                "isEnabled",
+                "payments",
+                "refunds",
+                "notifications"
+              ],
+              "additionalProperties": false
+            },
+            "description": "Each payment provider."
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "description": "A stable code, such as notifications_behind or orphan_payments."
+                },
+                "paymentProviderId": {
+                  "description": "The provider it is about, or null for all.",
+                  "nullable": true,
+                  "type": "string"
+                },
+                "count": {
+                  "description": "How many payments, refunds or notifications, or null.",
+                  "nullable": true,
+                  "type": "integer",
+                  "minimum": -9007199254740991,
+                  "maximum": 9007199254740991
+                }
+              },
+              "required": ["code", "paymentProviderId", "count"],
+              "additionalProperties": false
+            },
+            "description": "What to look into."
+          },
+          "samples": {
+            "type": "object",
+            "properties": {
+              "orphans": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Payments without a known buyer."
+              },
+              "conflictingOwners": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Payments with more than one buyer."
+              },
+              "latePayments": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Payments recorded late."
+              },
+              "lateRefunds": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Refunded payments reported late."
+              }
+            },
+            "required": ["orphans", "conflictingOwners", "latePayments", "lateRefunds"],
+            "additionalProperties": false,
+            "description": "Up to 20 payment ids of each."
+          }
+        },
+        "required": [
+          "projectId",
+          "from",
+          "to",
+          "timezone",
+          "start",
+          "end",
+          "dateBasis",
+          "isTruncated",
+          "totals",
+          "providers",
+          "issues",
+          "samples"
+        ],
+        "additionalProperties": false,
+        "description": "How completely a project's production payments are recorded."
+      },
+      "PaymentCoverageRefunds": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Refunds given in the range."
+          },
+          "ofEarlierPayments": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those of payments made before the range."
+          },
+          "reportedLate": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those reported more than a day after they were given."
+          },
+          "withoutReport": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Those with no record of being reported, so how late is not known."
+          }
+        },
+        "required": ["count", "ofEarlierPayments", "reportedLate", "withoutReport"],
+        "additionalProperties": false,
+        "description": "Refunds by the day they were given."
+      },
+      "PaymentCoveragePayments": {
+        "type": "object",
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Payments made in the range."
+          },
+          "firstRecordedBy": {
+            "type": "object",
+            "properties": {
+              "sdk": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "By the app or website."
+              },
+              "notification": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "By the provider's notification."
+              },
+              "reconciliation": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "By reading the store again."
+              },
+              "import": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "By a history import."
+              },
+              "unknown": {
+                "type": "integer",
+                "minimum": -9007199254740991,
+                "maximum": 9007199254740991,
+                "description": "No record of it is kept."
+              }
+            },
+            "required": ["sdk", "notification", "reconciliation", "import", "unknown"],
+            "additionalProperties": false,
+            "description": "Which way each payment reached Voidhash first. A payment both reported counts once, for the first."
+          },
+          "late": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Payments recorded more than a day after they were made."
+          },
+          "orphans": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Payments whose buyer the app has not identified."
+          },
+          "conflictingOwners": {
+            "type": "integer",
+            "minimum": -9007199254740991,
+            "maximum": 9007199254740991,
+            "description": "Payments reported for more than one person."
+          }
+        },
+        "required": ["count", "firstRecordedBy", "late", "orphans", "conflictingOwners"],
+        "additionalProperties": false,
+        "description": "Payments by the day they were made."
+      },
+      "PaymentCoverageReportBody": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "description": "First day, YYYY-MM-DD in the report's time zone.",
+            "example": "2026-03-01"
+          },
+          "to": {
+            "type": "string",
+            "description": "Last day, YYYY-MM-DD, included.",
+            "example": "2026-03-14"
+          },
+          "timezone": {
+            "nullable": true,
+            "type": "string",
+            "description": "IANA time zone days are cut in. Defaults to UTC."
+          },
+          "paymentProviderIds": {
+            "nullable": true,
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Defaults to every payment provider."
+          }
+        },
+        "required": ["from", "to"],
+        "additionalProperties": false,
+        "description": "The payments to check, at most 92 days of them."
+      },
       "PaymentProviderUnmappedProduct": {
         "type": "object",
         "properties": {
@@ -131791,8 +136179,8 @@
         "properties": {
           "end": {
             "type": "string",
-            "description": "The end of the range, as an ISO 8601 timestamp. Truncated to the second.",
-            "example": "2026-04-01T00:00:00.000Z"
+            "description": "The last moment of the range, as an ISO 8601 timestamp. It is included: a range that ends at midnight also reads the first second of the next day, and draws that day. To end with a whole day, send its last second, such as `2026-03-31T23:59:59Z`. Truncated to the second.",
+            "example": "2026-03-31T23:59:59.000Z"
           },
           "preset": {
             "type": "string",
@@ -135239,7 +139627,7 @@
               },
               "end": {
                 "type": "string",
-                "description": "The end of the range, as an ISO 8601 timestamp."
+                "description": "The last moment of the range, included, as an ISO 8601 timestamp."
               }
             },
             "required": ["start", "end"],
@@ -136681,7 +141069,7 @@
             "properties": {
               "end": {
                 "type": "string",
-                "description": "The end of the range, as an ISO 8601 timestamp.",
+                "description": "The last moment of the range, included, as an ISO 8601 timestamp.",
                 "example": "2026-04-01T00:00:00.000Z"
               },
               "start": {
@@ -137973,6 +142361,12 @@
     },
     {
       "name": "ad_conversion_mappings"
+    },
+    {
+      "name": "web_conversion_destinations"
+    },
+    {
+      "name": "ad_measurement_scopes"
     },
     {
       "name": "ads"

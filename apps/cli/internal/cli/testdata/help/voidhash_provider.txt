@@ -14,6 +14,8 @@ Commands:
   test                 Check that Voidhash can reach a provider with what is saved.
   edit                 Rename a provider, turn it on or off, or change a payment source's endpoints.
   products             List the store products providers sell and what each is mapped to.
+  coverage             Check that production payments and refunds were recorded, on time and for
+                       whom.
   map                  Map a store product to a product, so buying it grants the product's perks.
   move                 Move a store product to another product, with the purchases recorded under
                        it.

@@ -7054,6 +7054,50 @@ type AdManagementSettingsJsonEncoding struct {
 	UrlParameters string `json:"urlParameters"`
 }
 
+// AdMeasurementFilters Filters in use. An empty list does not filter.
+type AdMeasurementFilters struct {
+	AppIds             []string `json:"appIds"`
+	Hosts              []string `json:"hosts"`
+	PaymentProviderIds []string `json:"paymentProviderIds"`
+	PixelIds           []string `json:"pixelIds"`
+}
+
+// AdMeasurementFiltersInput Which ads and revenue to compare. A website ad has to match the Pixels and the hosts given, an app ad the apps.
+type AdMeasurementFiltersInput struct {
+	// AppIds Promoted apps: bundle ids, package names or numeric App Store ids.
+	AppIds *[]string `json:"appIds"`
+
+	// Hosts Hosts ads lead to, such as shop.example.com. Subdomains count only when named.
+	Hosts *[]string `json:"hosts"`
+
+	// PaymentProviderIds Payment providers revenue is read from. They never narrow spend.
+	PaymentProviderIds *[]string `json:"paymentProviderIds"`
+
+	// PixelIds Promoted Meta Pixel ids.
+	PixelIds *[]string `json:"pixelIds"`
+}
+
+// AdMeasurementScope Saved filters for the measurement report.
+type AdMeasurementScope struct {
+	// CreatedAt ISO 8601 time it was created.
+	CreatedAt string `json:"createdAt"`
+
+	// Filters Filters in use. An empty list does not filter.
+	Filters AdMeasurementFilters `json:"filters"`
+
+	// Id The scope's id, beginning with admscope_.
+	Id string `json:"id"`
+
+	// Name Its name, unique in the project.
+	Name string `json:"name"`
+
+	// ProjectId The project it belongs to.
+	ProjectId string `json:"projectId"`
+
+	// UpdatedAt ISO 8601 time it last changed.
+	UpdatedAt string `json:"updatedAt"`
+}
+
 // AdObjectiveInput What a new campaign is to achieve: `awareness`, `traffic`, `engagement`, `leads`, `app_promotion` or `sales`.
 type AdObjectiveInput string
 
@@ -7818,6 +7862,384 @@ type AdsMeasuredMetrics struct {
 
 	// Visits Web sessions that landed with the row's touch; null where there is no website.
 	Visits *int `json:"visits"`
+}
+
+// AdsMeasuredOutcomes People brought by ads of the scope.
+type AdsMeasuredOutcomes struct {
+	// GrossRevenue What they paid, in minor units of the report's currency.
+	GrossRevenue int `json:"grossRevenue"`
+
+	// NetRevenue What they paid less refunds, in minor units of the report's currency.
+	NetRevenue int `json:"netRevenue"`
+
+	// PayingPeople Those who have paid.
+	PayingPeople int `json:"payingPeople"`
+
+	// PeopleAcquired People first brought in by an ad.
+	PeopleAcquired int `json:"peopleAcquired"`
+
+	// Refunds What they were refunded, in minor units of the report's currency.
+	Refunds int `json:"refunds"`
+
+	// Visits Visits with the ad's click id or tags.
+	Visits int `json:"visits"`
+}
+
+// AdsMeasuredOutcomes1 People brought by other ads.
+type AdsMeasuredOutcomes1 struct {
+	// GrossRevenue What they paid, in minor units of the report's currency.
+	GrossRevenue int `json:"grossRevenue"`
+
+	// NetRevenue What they paid less refunds, in minor units of the report's currency.
+	NetRevenue int `json:"netRevenue"`
+
+	// PayingPeople Those who have paid.
+	PayingPeople int `json:"payingPeople"`
+
+	// PeopleAcquired People first brought in by an ad.
+	PeopleAcquired int `json:"peopleAcquired"`
+
+	// Refunds What they were refunded, in minor units of the report's currency.
+	Refunds int `json:"refunds"`
+
+	// Visits Visits with the ad's click id or tags.
+	Visits int `json:"visits"`
+}
+
+// AdsMeasuredOutcomes2 People brought by the connected networks, by which ads is not known.
+type AdsMeasuredOutcomes2 struct {
+	// GrossRevenue What they paid, in minor units of the report's currency.
+	GrossRevenue int `json:"grossRevenue"`
+
+	// NetRevenue What they paid less refunds, in minor units of the report's currency.
+	NetRevenue int `json:"netRevenue"`
+
+	// PayingPeople Those who have paid.
+	PayingPeople int `json:"payingPeople"`
+
+	// PeopleAcquired People first brought in by an ad.
+	PeopleAcquired int `json:"peopleAcquired"`
+
+	// Refunds What they were refunded, in minor units of the report's currency.
+	Refunds int `json:"refunds"`
+
+	// Visits Visits with the ad's click id or tags.
+	Visits int `json:"visits"`
+}
+
+// AdsMeasuredOutcomes3 Everyone with a connected ad network's click id or tags.
+type AdsMeasuredOutcomes3 struct {
+	// GrossRevenue What they paid, in minor units of the report's currency.
+	GrossRevenue int `json:"grossRevenue"`
+
+	// NetRevenue What they paid less refunds, in minor units of the report's currency.
+	NetRevenue int `json:"netRevenue"`
+
+	// PayingPeople Those who have paid.
+	PayingPeople int `json:"payingPeople"`
+
+	// PeopleAcquired People first brought in by an ad.
+	PeopleAcquired int `json:"peopleAcquired"`
+
+	// Refunds What they were refunded, in minor units of the report's currency.
+	Refunds int `json:"refunds"`
+
+	// Visits Visits with the ad's click id or tags.
+	Visits int `json:"visits"`
+}
+
+// AdsMeasuredOutcomes4 Those whose link also named a campaign of the ad accounts.
+type AdsMeasuredOutcomes4 struct {
+	// GrossRevenue What they paid, in minor units of the report's currency.
+	GrossRevenue int `json:"grossRevenue"`
+
+	// NetRevenue What they paid less refunds, in minor units of the report's currency.
+	NetRevenue int `json:"netRevenue"`
+
+	// PayingPeople Those who have paid.
+	PayingPeople int `json:"payingPeople"`
+
+	// PeopleAcquired People first brought in by an ad.
+	PeopleAcquired int `json:"peopleAcquired"`
+
+	// Refunds What they were refunded, in minor units of the report's currency.
+	Refunds int `json:"refunds"`
+
+	// Visits Visits with the ad's click id or tags.
+	Visits int `json:"visits"`
+}
+
+// AdsMeasuredOutcomes5 Those whose link also named its ad set.
+type AdsMeasuredOutcomes5 struct {
+	// GrossRevenue What they paid, in minor units of the report's currency.
+	GrossRevenue int `json:"grossRevenue"`
+
+	// NetRevenue What they paid less refunds, in minor units of the report's currency.
+	NetRevenue int `json:"netRevenue"`
+
+	// PayingPeople Those who have paid.
+	PayingPeople int `json:"payingPeople"`
+
+	// PeopleAcquired People first brought in by an ad.
+	PeopleAcquired int `json:"peopleAcquired"`
+
+	// Refunds What they were refunded, in minor units of the report's currency.
+	Refunds int `json:"refunds"`
+
+	// Visits Visits with the ad's click id or tags.
+	Visits int `json:"visits"`
+}
+
+// AdsMeasuredOutcomes6 Those whose link also named its ad.
+type AdsMeasuredOutcomes6 struct {
+	// GrossRevenue What they paid, in minor units of the report's currency.
+	GrossRevenue int `json:"grossRevenue"`
+
+	// NetRevenue What they paid less refunds, in minor units of the report's currency.
+	NetRevenue int `json:"netRevenue"`
+
+	// PayingPeople Those who have paid.
+	PayingPeople int `json:"payingPeople"`
+
+	// PeopleAcquired People first brought in by an ad.
+	PeopleAcquired int `json:"peopleAcquired"`
+
+	// Refunds What they were refunded, in minor units of the report's currency.
+	Refunds int `json:"refunds"`
+
+	// Visits Visits with the ad's click id or tags.
+	Visits int `json:"visits"`
+}
+
+// AdsMeasurementReport Spend, platform-reported and measured outcomes of one part of a project's ads.
+type AdsMeasurementReport struct {
+	// Campaigns Campaigns that delivered, the largest spend first.
+	Campaigns []struct {
+		// AdAccountId The connected ad account.
+		AdAccountId string `json:"adAccountId"`
+
+		// Id The platform's campaign id.
+		Id string `json:"id"`
+
+		// Name Its name, or null.
+		Name *string `json:"name"`
+
+		// Spend Its spend.
+		Spend struct {
+			// Matched Spend on ads known to promote what the scope names, in minor units of the report's currency.
+			Matched int `json:"matched"`
+
+			// Outside Spend on ads known to promote something else, in minor units of the report's currency.
+			Outside int `json:"outside"`
+
+			// Unknown Spend on ads whose Pixel, app or host is not known, in minor units of the report's currency.
+			Unknown int `json:"unknown"`
+		} `json:"spend"`
+
+		// Status matched, outside, mixed or unknown.
+		Status string `json:"status"`
+	} `json:"campaigns"`
+
+	// Currency ISO 4217 currency of every amount.
+	Currency string `json:"currency"`
+
+	// From First day.
+	From string `json:"from"`
+
+	// Gaps What keeps the two sides from agreeing, only as far as it was seen.
+	Gaps []struct {
+		// Code What is missing, such as ad_not_named or app_did_not_report.
+		Code string `json:"code"`
+
+		// Count How many, or minor units for revenue. Null when the gap exists but its size is not known.
+		Count *int `json:"count"`
+
+		// Unit What is counted: people, installs, payments, postbacks, visits, conversions or revenue.
+		Unit string `json:"unit"`
+	} `json:"gaps"`
+
+	// Matches The same people by how precisely their ad is known. Each level is part of the one above it.
+	Matches struct {
+		// Ad Those whose link also named its ad.
+		Ad AdsMeasuredOutcomes6 `json:"ad"`
+
+		// AdSet Those whose link also named its ad set.
+		AdSet AdsMeasuredOutcomes5 `json:"adSet"`
+
+		// Campaign Those whose link also named a campaign of the ad accounts.
+		Campaign AdsMeasuredOutcomes4 `json:"campaign"`
+
+		// Network Everyone with a connected ad network's click id or tags.
+		Network AdsMeasuredOutcomes3 `json:"network"`
+	} `json:"matches"`
+
+	// Measured What Voidhash measured. Nothing here is estimated.
+	Measured struct {
+		// AttributionWindowDays Days a payment may follow the ad's visit or install.
+		AttributionWindowDays int `json:"attributionWindowDays"`
+
+		// DateBasis acquisition_date: people by the day an ad brought them in.
+		DateBasis string `json:"dateBasis"`
+
+		// Matched People brought by ads of the scope.
+		Matched AdsMeasuredOutcomes `json:"matched"`
+
+		// Outside People brought by other ads.
+		Outside AdsMeasuredOutcomes1 `json:"outside"`
+
+		// Unknown People brought by the connected networks, by which ads is not known.
+		Unknown AdsMeasuredOutcomes2 `json:"unknown"`
+	} `json:"measured"`
+
+	// Modeled Estimated or grouped numbers. They are part of no measured number.
+	Modeled struct {
+		// AppleInstalls Installs Apple reported in aggregate, naming nobody. Null without any postback.
+		AppleInstalls *int `json:"appleInstalls"`
+
+		// PlatformConversions included_not_separable when the platform's counts include conversions it modeled and does not say how many, or not_reported.
+		PlatformConversions string `json:"platformConversions"`
+	} `json:"modeled"`
+
+	// PlatformReported What the ad platforms say of the ads in scope.
+	PlatformReported struct {
+		// Actions Every action the platform credits, whether or not ads were optimized for it.
+		Actions []struct {
+			// Count How many the platform reports.
+			Count float32 `json:"count"`
+
+			// Kind The kind of action, such as purchase.
+			Kind string `json:"kind"`
+
+			// Value Their value in minor units of the report's currency, or null when not reported for every day.
+			Value *int `json:"value"`
+
+			// Windows The same actions by explicit attribution window.
+			Windows []struct {
+				// Count Actions in the window, or null when not read.
+				Count *float32 `json:"count"`
+
+				// Value Their value in minor units, or null when not read.
+				Value *int `json:"value"`
+
+				// Window 7d_click or 1d_view.
+				Window string `json:"window"`
+			} `json:"windows"`
+		} `json:"actions"`
+
+		// AttributionSettings The ad sets' attribution settings the default counts follow.
+		AttributionSettings []string `json:"attributionSettings"`
+
+		// Clicks All clicks.
+		Clicks int `json:"clicks"`
+
+		// DateBasis ad_day: counted on the day of the ad, not of the conversion.
+		DateBasis string `json:"dateBasis"`
+
+		// Impressions Impressions.
+		Impressions int `json:"impressions"`
+
+		// LinkClicks Clicks on links.
+		LinkClicks int `json:"linkClicks"`
+
+		// Results Optimization results. They are part of the actions, not extra.
+		Results []struct {
+			// Count Results of that kind, or null when not known.
+			Count *float32 `json:"count"`
+
+			// Spend Spend of the ads optimized for it, in minor units of the report's currency.
+			Spend int `json:"spend"`
+
+			// Type What the ads were optimized for, or null when not known.
+			Type *string `json:"type"`
+		} `json:"results"`
+	} `json:"platformReported"`
+
+	// ProjectId The project it belongs to.
+	ProjectId string `json:"projectId"`
+
+	// Properties What the delivering ads promote. An ad can count for several.
+	Properties []struct {
+		// Kind pixel, app or host.
+		Kind string `json:"kind"`
+
+		// Spend Spend on ads promoting it, in minor units of the report's currency.
+		Spend int `json:"spend"`
+
+		// Value The id or host.
+		Value string `json:"value"`
+	} `json:"properties"`
+
+	// ReturnOnAdSpend Measured net revenue over spend. Null while the scope is mixed or unknown, or revenue and spend cover different things.
+	ReturnOnAdSpend *float32 `json:"returnOnAdSpend"`
+
+	// Scope What the report covers and how surely.
+	Scope struct {
+		// Filters Filters in use. An empty list does not filter.
+		Filters AdMeasurementFilters `json:"filters"`
+
+		// Id The saved scope, or null.
+		Id *string `json:"id"`
+
+		// Name Its name, or null.
+		Name *string `json:"name"`
+
+		// Status whole_account without filters on ads, matched, mixed when a campaign also promotes something else, or unknown when some ads' property is not known.
+		Status string `json:"status"`
+	} `json:"scope"`
+
+	// Spend Spend by whether it belongs to the scope.
+	Spend struct {
+		// Matched Spend on ads known to promote what the scope names, in minor units of the report's currency.
+		Matched int `json:"matched"`
+
+		// Outside Spend on ads known to promote something else, in minor units of the report's currency.
+		Outside int `json:"outside"`
+
+		// Unknown Spend on ads whose Pixel, app or host is not known, in minor units of the report's currency.
+		Unknown int `json:"unknown"`
+
+		// WholeAccount All spend of the ad accounts, in minor units of the report's currency.
+		WholeAccount int `json:"wholeAccount"`
+	} `json:"spend"`
+
+	// Timezone IANA time zone days are cut in.
+	Timezone string `json:"timezone"`
+
+	// To Last day, included.
+	To string `json:"to"`
+
+	// Warnings What to know before comparing the numbers.
+	Warnings []struct {
+		// Code A stable code.
+		Code string `json:"code"`
+
+		// Message What it means here.
+		Message string `json:"message"`
+	} `json:"warnings"`
+}
+
+// AdsMeasurementReportBody What to compare, and when.
+type AdsMeasurementReportBody struct {
+	// AdAccountIds Ad accounts to read. Defaults to every connected one.
+	AdAccountIds *[]string `json:"adAccountIds"`
+
+	// Currency ISO 4217 currency of the report. Defaults to the ad accounts' currency.
+	Currency *string `json:"currency"`
+
+	// Filters Which ads and revenue to compare. A website ad has to match the Pixels and the hosts given, an app ad the apps.
+	Filters *AdMeasurementFiltersInput `json:"filters,omitempty"`
+
+	// From First day, YYYY-MM-DD in the report's time zone.
+	From string `json:"from"`
+
+	// ScopeId A saved scope. Give it or filters, not both.
+	ScopeId *string `json:"scopeId"`
+
+	// Timezone IANA time zone days are cut in. Defaults to the ad accounts' time zone.
+	Timezone *string `json:"timezone"`
+
+	// To Last day, YYYY-MM-DD, included.
+	To string `json:"to"`
 }
 
 // AdsModeledMetrics An upper estimate of revenue, not a measurement: it assumes the web-bound link clicks Voidhash could not see converted like the ones it could. Each level is estimated on its own, and across a level the estimates add up to no more than the net revenue of people with no credited touch. The range's floor is `measured`.
@@ -9098,7 +9520,7 @@ type AnalyticsChartResponseItem struct {
 
 	// ResolvedTimeRange The range the chart covers, with presets resolved.
 	ResolvedTimeRange struct {
-		// End The end of the range, as an ISO 8601 timestamp.
+		// End The last moment of the range, included, as an ISO 8601 timestamp.
 		End string `json:"end"`
 
 		// Start The start of the range, as an ISO 8601 timestamp.
@@ -9450,7 +9872,7 @@ type AnalyticsCountryDimensionKind string
 
 // AnalyticsCustomTimeRange An explicit range between two instants.
 type AnalyticsCustomTimeRange struct {
-	// End The end of the range, as an ISO 8601 timestamp. Truncated to the second.
+	// End The last moment of the range, as an ISO 8601 timestamp. It is included: a range that ends at midnight also reads the first second of the next day, and draws that day. To end with a whole day, send its last second, such as `2026-03-31T23:59:59Z`. Truncated to the second.
 	End string `json:"end"`
 
 	// Preset Always `custom`: the range is `start` to `end`.
@@ -9816,7 +10238,7 @@ type AnalyticsInsightResponseItem struct {
 
 	// ResolvedTimeRange The absolute range the query's time range resolved to.
 	ResolvedTimeRange struct {
-		// End The end of the range, as an ISO 8601 timestamp.
+		// End The last moment of the range, included, as an ISO 8601 timestamp.
 		End string `json:"end"`
 
 		// Start The start of the range, as an ISO 8601 timestamp.
@@ -12209,6 +12631,15 @@ type CreateAdGroupBodyJsonEncoding struct {
 type CreateAdImageBodyJsonEncoding struct {
 	// AssetId The asset of the project's library to register, a JPEG or PNG of up to 30 MB; `POST /assets/uploads` adds one.
 	AssetId string `json:"assetId"`
+}
+
+// CreateAdMeasurementScopeBody A named set of filters.
+type CreateAdMeasurementScopeBody struct {
+	// Filters Which ads and revenue to compare. A website ad has to match the Pixels and the hosts given, an app ad the apps.
+	Filters AdMeasurementFiltersInput `json:"filters"`
+
+	// Name Its name, up to 100 characters and unique in the project.
+	Name string `json:"name"`
 }
 
 // CreateAgentProjectFileBodyJsonEncoding defines model for CreateAgentProjectFileBodyJsonEncoding.
@@ -16029,6 +16460,186 @@ type ParticipantKind string
 
 // ParticipantRef defines model for ParticipantRef.
 type ParticipantRef = string
+
+// PaymentCoveragePayments Payments by the day they were made.
+type PaymentCoveragePayments struct {
+	// ConflictingOwners Payments reported for more than one person.
+	ConflictingOwners int `json:"conflictingOwners"`
+
+	// Count Payments made in the range.
+	Count int `json:"count"`
+
+	// FirstRecordedBy Which way each payment reached Voidhash first. A payment both reported counts once, for the first.
+	FirstRecordedBy struct {
+		// Import By a history import.
+		Import int `json:"import"`
+
+		// Notification By the provider's notification.
+		Notification int `json:"notification"`
+
+		// Reconciliation By reading the store again.
+		Reconciliation int `json:"reconciliation"`
+
+		// Sdk By the app or website.
+		Sdk int `json:"sdk"`
+
+		// Unknown No record of it is kept.
+		Unknown int `json:"unknown"`
+	} `json:"firstRecordedBy"`
+
+	// Late Payments recorded more than a day after they were made.
+	Late int `json:"late"`
+
+	// Orphans Payments whose buyer the app has not identified.
+	Orphans int `json:"orphans"`
+}
+
+// PaymentCoverageRefunds Refunds by the day they were given.
+type PaymentCoverageRefunds struct {
+	// Count Refunds given in the range.
+	Count int `json:"count"`
+
+	// OfEarlierPayments Those of payments made before the range.
+	OfEarlierPayments int `json:"ofEarlierPayments"`
+
+	// ReportedLate Those reported more than a day after they were given.
+	ReportedLate int `json:"reportedLate"`
+
+	// WithoutReport Those with no record of being reported, so how late is not known.
+	WithoutReport int `json:"withoutReport"`
+}
+
+// PaymentCoverageReport How completely a project's production payments are recorded.
+type PaymentCoverageReport struct {
+	// DateBasis transaction_date: payments by when they were made, not by signup.
+	DateBasis string `json:"dateBasis"`
+
+	// End ISO 8601 instant it ends, not included.
+	End string `json:"end"`
+
+	// From First day.
+	From string `json:"from"`
+
+	// IsTruncated Whether only the latest payments or refunds were checked.
+	IsTruncated bool `json:"isTruncated"`
+
+	// Issues What to look into.
+	Issues []struct {
+		// Code A stable code, such as notifications_behind or orphan_payments.
+		Code string `json:"code"`
+
+		// Count How many payments, refunds or notifications, or null.
+		Count *int `json:"count"`
+
+		// PaymentProviderId The provider it is about, or null for all.
+		PaymentProviderId *string `json:"paymentProviderId"`
+	} `json:"issues"`
+
+	// ProjectId The project it belongs to.
+	ProjectId string `json:"projectId"`
+
+	// Providers Each payment provider.
+	Providers []struct {
+		// Id The payment provider's id.
+		Id string `json:"id"`
+
+		// IsEnabled Whether it is connected and on.
+		IsEnabled bool `json:"isEnabled"`
+
+		// Name Its name.
+		Name string `json:"name"`
+
+		// Notifications The provider's production notifications.
+		Notifications struct {
+			// FirstArrivedAt ISO 8601 time of the first one, or null.
+			FirstArrivedAt *string `json:"firstArrivedAt"`
+
+			// LastArrivedAt ISO 8601 time of the last one, or null.
+			LastArrivedAt *string `json:"lastArrivedAt"`
+
+			// LastPaymentAt ISO 8601 time of the last payment, or null.
+			LastPaymentAt *string `json:"lastPaymentAt"`
+
+			// LastTestAt ISO 8601 time of the last test one, or null.
+			LastTestAt *string `json:"lastTestAt"`
+
+			// Status receiving; behind when payments are more than a day newer than the last notification; never; or not_applicable.
+			Status string `json:"status"`
+
+			// Waiting Notifications received but not applied yet.
+			Waiting struct {
+				// AwaitingApp For the app to report the purchase.
+				AwaitingApp int `json:"awaitingApp"`
+
+				// AwaitingPayment For the payment they are about.
+				AwaitingPayment int `json:"awaitingPayment"`
+
+				// OldestAt ISO 8601 time the oldest arrived, or null.
+				OldestAt *string `json:"oldestAt"`
+
+				// UnmappedProduct For the store product to be mapped.
+				UnmappedProduct int `json:"unmappedProduct"`
+			} `json:"waiting"`
+		} `json:"notifications"`
+
+		// Payments Payments by the day they were made.
+		Payments PaymentCoveragePayments `json:"payments"`
+
+		// Refunds Refunds by the day they were given.
+		Refunds PaymentCoverageRefunds `json:"refunds"`
+
+		// Type app_store, google_play, stripe or payment_source.
+		Type string `json:"type"`
+	} `json:"providers"`
+
+	// Samples Up to 20 payment ids of each.
+	Samples struct {
+		// ConflictingOwners Payments with more than one buyer.
+		ConflictingOwners []string `json:"conflictingOwners"`
+
+		// LatePayments Payments recorded late.
+		LatePayments []string `json:"latePayments"`
+
+		// LateRefunds Refunded payments reported late.
+		LateRefunds []string `json:"lateRefunds"`
+
+		// Orphans Payments without a known buyer.
+		Orphans []string `json:"orphans"`
+	} `json:"samples"`
+
+	// Start ISO 8601 instant the range starts.
+	Start string `json:"start"`
+
+	// Timezone IANA time zone days are cut in.
+	Timezone string `json:"timezone"`
+
+	// To Last day, included.
+	To string `json:"to"`
+
+	// Totals All providers together.
+	Totals struct {
+		// Payments Payments by the day they were made.
+		Payments PaymentCoveragePayments `json:"payments"`
+
+		// Refunds Refunds by the day they were given.
+		Refunds PaymentCoverageRefunds `json:"refunds"`
+	} `json:"totals"`
+}
+
+// PaymentCoverageReportBody The payments to check, at most 92 days of them.
+type PaymentCoverageReportBody struct {
+	// From First day, YYYY-MM-DD in the report's time zone.
+	From string `json:"from"`
+
+	// PaymentProviderIds Defaults to every payment provider.
+	PaymentProviderIds *[]string `json:"paymentProviderIds"`
+
+	// Timezone IANA time zone days are cut in. Defaults to UTC.
+	Timezone *string `json:"timezone"`
+
+	// To Last day, YYYY-MM-DD, included.
+	To string `json:"to"`
+}
 
 // PaymentProviderCatalogEntryJsonEncoding defines model for PaymentProviderCatalogEntryJsonEncoding.
 type PaymentProviderCatalogEntryJsonEncoding struct {
@@ -20379,6 +20990,15 @@ type UpdateAdManagementSettingsBodyJsonEncoding struct {
 	UrlParameters *string `json:"urlParameters"`
 }
 
+// UpdateAdMeasurementScopeBody What to change. Filters replace all of the earlier ones.
+type UpdateAdMeasurementScopeBody struct {
+	// Filters Which ads and revenue to compare. A website ad has to match the Pixels and the hosts given, an app ad the apps.
+	Filters *AdMeasurementFiltersInput `json:"filters,omitempty"`
+
+	// Name Its name, up to 100 characters and unique in the project.
+	Name *string `json:"name"`
+}
+
 // UpdateAdSettingsBodyJsonEncoding defines model for UpdateAdSettingsBodyJsonEncoding.
 type UpdateAdSettingsBodyJsonEncoding struct {
 	// WebToAppLandingPrefixes Replaces the list. At most 20 host-and-path prefixes of up to 255 characters, such as `example.app/start`; a scheme, `www.` and a trailing slash are ignored. Left out, the list stays as it is.
@@ -21048,6 +21668,255 @@ type VoidQlSchemaResultJsonEncoding struct {
 	Version int `json:"version"`
 }
 
+// WebConversionDestination Server delivery of one website's payments to its Meta Pixel.
+type WebConversionDestination struct {
+	// CreatedAt ISO 8601 time it was created.
+	CreatedAt string `json:"createdAt"`
+
+	// Delivery Payments recorded in the last seven days.
+	Delivery struct {
+		// Acknowledged Events Meta accepted.
+		Acknowledged int `json:"acknowledged"`
+
+		// Duplicates Repeated reports of a payment already recorded, sent once.
+		Duplicates int `json:"duplicates"`
+
+		// Eligible Payments that could be sent: pending, acknowledged or failed.
+		Eligible int `json:"eligible"`
+
+		// Failed Payments Meta refused or that could not be sent in time.
+		Failed int `json:"failed"`
+
+		// FailedByReason Failed payments by reason.
+		FailedByReason map[string]int `json:"failedByReason"`
+
+		// Pending Payments waiting to be sent or retried.
+		Pending int `json:"pending"`
+
+		// Withheld Payments not sent on purpose.
+		Withheld int `json:"withheld"`
+
+		// WithheldByReason Withheld payments by reason, such as no_ad_data_sharing.
+		WithheldByReason map[string]int `json:"withheldByReason"`
+	} `json:"delivery"`
+
+	// EnabledAt ISO 8601 time from which payments are sent, or null while off. Earlier payments never are.
+	EnabledAt *string `json:"enabledAt"`
+
+	// Events The payments it sends.
+	Events []struct {
+		// Kind The kind of payment.
+		Kind string `json:"kind"`
+
+		// Name The event name it is sent under. A browser Pixel must use the same one.
+		Name string `json:"name"`
+	} `json:"events"`
+
+	// HasCredential Whether an access token is stored.
+	HasCredential bool `json:"hasCredential"`
+
+	// Host The website's host.
+	Host string `json:"host"`
+
+	// Id The destination's id, beginning with wcdest_.
+	Id string `json:"id"`
+
+	// IsEnabled Whether new payments are sent.
+	IsEnabled bool `json:"isEnabled"`
+
+	// LastError Code of the last delivery problem, or null when healthy.
+	LastError *string `json:"lastError"`
+
+	// LastErrorAt ISO 8601 time of that problem, or null.
+	LastErrorAt *string `json:"lastErrorAt"`
+
+	// LastSentAt ISO 8601 time Meta last accepted an event, or null.
+	LastSentAt *string `json:"lastSentAt"`
+
+	// Network The ad network, meta.
+	Network string `json:"network"`
+
+	// PausedUntil ISO 8601 time sending resumes, or null when not paused.
+	PausedUntil *string `json:"pausedUntil"`
+
+	// PaymentProviderIds The payment providers whose payments happen on this website, such as its Stripe account. App Store and Google Play purchases belong to an app destination.
+	PaymentProviderIds WebConversionPaymentProviderIds `json:"paymentProviderIds"`
+
+	// PixelId The numeric id of the Meta Pixel (dataset) the website uses.
+	PixelId string `json:"pixelId"`
+
+	// ProjectId The project it belongs to.
+	ProjectId string `json:"projectId"`
+}
+
+// WebConversionDestinationSettings Which payments of the website to send.
+type WebConversionDestinationSettings struct {
+	// Credential Write-only Meta access token, up to 4096 characters. Omit it to keep the stored one, or send null to remove it while off.
+	Credential *string `json:"credential"`
+
+	// Events The payments to send. Kinds left out are not sent. Replaces the earlier choice.
+	Events WebConversionEventSelection `json:"events"`
+
+	// IsEnabled Whether to send. Turning it on sends payments made from now on.
+	IsEnabled bool `json:"isEnabled"`
+
+	// PaymentProviderIds The payment providers whose payments happen on this website, such as its Stripe account. App Store and Google Play purchases belong to an app destination.
+	PaymentProviderIds WebConversionPaymentProviderIds `json:"paymentProviderIds"`
+
+	// PixelId The numeric id of the Meta Pixel (dataset) the website uses.
+	PixelId string `json:"pixelId"`
+}
+
+// WebConversionEvent One payment under the name and id the server sends it with.
+type WebConversionEvent struct {
+	// Currency ISO 4217 currency of the value, or null without a charge.
+	Currency *string `json:"currency"`
+
+	// EventId The id to send from the browser Pixel as eventID.
+	EventId string `json:"eventId"`
+
+	// EventName The name to send from the browser Pixel.
+	EventName string `json:"eventName"`
+
+	// IsBrowserAllowed Whether the browser may send it now. False without ads consent, after a refund and for renewals.
+	IsBrowserAllowed bool `json:"isBrowserAllowed"`
+
+	// Kind The kind of payment.
+	Kind string `json:"kind"`
+
+	// OccurredAt ISO 8601 time of the payment.
+	OccurredAt string `json:"occurredAt"`
+
+	// PixelId The Pixel to send it to.
+	PixelId string `json:"pixelId"`
+
+	// Reason Why it is withheld or failed, or null.
+	Reason *string `json:"reason"`
+
+	// Status Server delivery: pending, sent, withheld, refused or expired.
+	Status string `json:"status"`
+
+	// TransactionId The payment's id in Voidhash.
+	TransactionId string `json:"transactionId"`
+
+	// Value The amount charged as Meta expects it, a decimal such as 9.99. Null without a charge.
+	Value *float32 `json:"value"`
+}
+
+// WebConversionEventSelection The payments to send. Kinds left out are not sent. Replaces the earlier choice.
+type WebConversionEventSelection = []struct {
+	// Kind One of trial_start, subscription_start, purchase or renewal. subscription_start is the first paid charge of a subscription, including the one a trial turns into.
+	Kind string `json:"kind"`
+
+	// Name Only for subscription_start: Purchase, to send it as Purchase instead of Subscribe.
+	Name *string `json:"name"`
+}
+
+// WebConversionExplainBody Settings to try, saved or not.
+type WebConversionExplainBody struct {
+	// Days How many days of payments to read, 1 to 30. Defaults to 7.
+	Days *int `json:"days"`
+
+	// DestinationKey The network and the website's host, such as meta_shop.example.com.
+	DestinationKey string `json:"destinationKey"`
+
+	// Events The payments to send. Kinds left out are not sent. Replaces the earlier choice.
+	Events WebConversionEventSelection `json:"events"`
+
+	// PaymentProviderIds The payment providers whose payments happen on this website, such as its Stripe account. App Store and Google Play purchases belong to an app destination.
+	PaymentProviderIds WebConversionPaymentProviderIds `json:"paymentProviderIds"`
+
+	// PixelId The numeric id of the Meta Pixel (dataset) the website uses.
+	PixelId string `json:"pixelId"`
+}
+
+// WebConversionPaymentProviderIds The payment providers whose payments happen on this website, such as its Stripe account. App Store and Google Play purchases belong to an app destination.
+type WebConversionPaymentProviderIds = []string
+
+// WebConversionPreview What settings would have sent, with consent and refunds as they are now. Nothing is sent.
+type WebConversionPreview struct {
+	// Eligible Payments that would have been sent.
+	Eligible int `json:"eligible"`
+
+	// EligibleByKind Those payments by kind.
+	EligibleByKind map[string]int `json:"eligibleByKind"`
+
+	// IsTruncated Whether only the latest payments were read.
+	IsTruncated bool `json:"isTruncated"`
+
+	// Overlap Other delivery to the same network. No payment is sent by two.
+	Overlap struct {
+		// AppDestinationPlatforms App platforms with a destination of their own. Their payments stay with them.
+		AppDestinationPlatforms []string `json:"appDestinationPlatforms"`
+
+		// ConflictingHosts Other enabled websites that already send a chosen payment provider's payments.
+		ConflictingHosts []string `json:"conflictingHosts"`
+
+		// IsPurchasesOnlyEnabled Whether the project also sends every purchase through Purchases only.
+		IsPurchasesOnlyEnabled bool `json:"isPurchasesOnlyEnabled"`
+
+		// PurchasesTakenFromPurchasesOnly Payments of the range Purchases only would stop sending, because this destination decides about them.
+		PurchasesTakenFromPurchasesOnly int `json:"purchasesTakenFromPurchasesOnly"`
+	} `json:"overlap"`
+
+	// Range The time read.
+	Range struct {
+		// End ISO 8601 end.
+		End string `json:"end"`
+
+		// Start ISO 8601 start.
+		Start string `json:"start"`
+	} `json:"range"`
+
+	// Samples The latest payments.
+	Samples []struct {
+		// Currency ISO 4217 currency, or null.
+		Currency *string `json:"currency"`
+
+		// EventId The event id, or null when not read.
+		EventId *string `json:"eventId"`
+
+		// EventName The event name, or null when not read.
+		EventName *string `json:"eventName"`
+
+		// Kind The kind of payment, or unknown.
+		Kind string `json:"kind"`
+
+		// OccurredAt ISO 8601 time of the payment.
+		OccurredAt string `json:"occurredAt"`
+
+		// Reason Why it would be withheld, or null when it would be sent.
+		Reason *string `json:"reason"`
+
+		// TransactionId The payment's id.
+		TransactionId string `json:"transactionId"`
+
+		// Value The decimal amount, or null.
+		Value *float32 `json:"value"`
+	} `json:"samples"`
+
+	// Unreadable Payments whose record could not be read, counted in neither.
+	Unreadable int `json:"unreadable"`
+
+	// Values What would have been reported, one entry per currency.
+	Values []struct {
+		// Amount Total in minor units of the currency.
+		Amount int `json:"amount"`
+
+		// Count Payments in it.
+		Count int `json:"count"`
+
+		// Currency ISO 4217 currency.
+		Currency string `json:"currency"`
+	} `json:"values"`
+
+	// Withheld Payments that would not have been sent.
+	Withheld int `json:"withheld"`
+
+	// WithheldByReason Those payments by reason, such as not_selected or reversed.
+	WithheldByReason map[string]int `json:"withheldByReason"`
+}
+
 // WebhookDeliveryAttemptJsonEncoding defines model for WebhookDeliveryAttemptJsonEncoding.
 type WebhookDeliveryAttemptJsonEncoding struct {
 	// AttemptNumber Which attempt this was, counted from 1.
@@ -21375,6 +22244,15 @@ type AdConversionMappingsListParams struct {
 type AdConversionMappingsCreateParams struct {
 	// IdempotencyKey A unique retry key of up to 255 characters. A retry returns the mapping the first request created.
 	IdempotencyKey *string `json:"idempotency-key,omitempty"`
+}
+
+// AdMeasurementScopesListParams defines parameters for AdMeasurementScopesList.
+type AdMeasurementScopesListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
 }
 
 // AdAccountsListParams defines parameters for AdAccountsList.
@@ -22755,6 +23633,15 @@ type SymbolsListParams struct {
 
 // TrackingDomainsListParams defines parameters for TrackingDomainsList.
 type TrackingDomainsListParams struct {
+	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
+	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
+
+	// Limit How many items to return, from 1 to 100. Defaults to 50.
+	Limit *int `form:"limit,omitempty" json:"limit,omitempty"`
+}
+
+// WebConversionDestinationsListParams defines parameters for WebConversionDestinationsList.
+type WebConversionDestinationsListParams struct {
 	// Cursor Where the page starts: the `pageInfo.endCursor` of the previous page. Omit it for the first page.
 	Cursor *string `form:"cursor,omitempty" json:"cursor,omitempty"`
 
@@ -25254,6 +26141,12 @@ type AdConversionMappingsCreateJSONRequestBody = CreateAdConversionMappingBody
 // AdConversionMappingsUpdateJSONRequestBody defines body for AdConversionMappingsUpdate for application/json ContentType.
 type AdConversionMappingsUpdateJSONRequestBody = UpdateAdConversionMappingBody
 
+// AdMeasurementScopesCreateJSONRequestBody defines body for AdMeasurementScopesCreate for application/json ContentType.
+type AdMeasurementScopesCreateJSONRequestBody = CreateAdMeasurementScopeBody
+
+// AdMeasurementScopesUpdateJSONRequestBody defines body for AdMeasurementScopesUpdate for application/json ContentType.
+type AdMeasurementScopesUpdateJSONRequestBody = UpdateAdMeasurementScopeBody
+
 // AdAccountsCreateJSONRequestBody defines body for AdAccountsCreate for application/json ContentType.
 type AdAccountsCreateJSONRequestBody = ConnectAdAccountBodyJsonEncoding
 
@@ -25310,6 +26203,9 @@ type AdsReportCreativesJSONRequestBody = AdsCreativesReportBodyJsonEncoding
 
 // AdsReportKeywordsJSONRequestBody defines body for AdsReportKeywords for application/json ContentType.
 type AdsReportKeywordsJSONRequestBody = AdsKeywordsReportBody
+
+// AdsReportMeasurementJSONRequestBody defines body for AdsReportMeasurement for application/json ContentType.
+type AdsReportMeasurementJSONRequestBody = AdsMeasurementReportBody
 
 // AdsReportPerformanceJSONRequestBody defines body for AdsReportPerformance for application/json ContentType.
 type AdsReportPerformanceJSONRequestBody = AdsPerformanceReportBodyJsonEncoding
@@ -25557,6 +26453,9 @@ type LocationsSetShowingJSONRequestBody = SetLocationShowingBodyJsonEncoding
 // PaymentProvidersCreateJSONRequestBody defines body for PaymentProvidersCreate for application/json ContentType.
 type PaymentProvidersCreateJSONRequestBody = CreatePaymentProviderBodyJsonEncoding
 
+// PaymentProvidersReportCoverageJSONRequestBody defines body for PaymentProvidersReportCoverage for application/json ContentType.
+type PaymentProvidersReportCoverageJSONRequestBody = PaymentCoverageReportBody
+
 // PaymentProvidersUpdateJSONRequestBody defines body for PaymentProvidersUpdate for application/json ContentType.
 type PaymentProvidersUpdateJSONRequestBody = UpdatePaymentProviderBodyJsonEncoding
 
@@ -25688,6 +26587,12 @@ type SymbolsCreateUploadsJSONRequestBody = CreateSymbolUploadsBodyJsonEncoding
 
 // TrackingDomainsCreateJSONRequestBody defines body for TrackingDomainsCreate for application/json ContentType.
 type TrackingDomainsCreateJSONRequestBody = CreateTrackingDomainBodyJsonEncoding
+
+// WebConversionDestinationsExplainJSONRequestBody defines body for WebConversionDestinationsExplain for application/json ContentType.
+type WebConversionDestinationsExplainJSONRequestBody = WebConversionExplainBody
+
+// WebConversionDestinationsUpsertJSONRequestBody defines body for WebConversionDestinationsUpsert for application/json ContentType.
+type WebConversionDestinationsUpsertJSONRequestBody = WebConversionDestinationSettings
 
 // WebhooksCreateJSONRequestBody defines body for WebhooksCreate for application/json ContentType.
 type WebhooksCreateJSONRequestBody = CreateWebhookBodyJsonEncoding
@@ -31155,6 +32060,22 @@ type ClientInterface interface {
 
 	AdConversionMappingsUpdate(ctx context.Context, projectId string, mappingId string, body AdConversionMappingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// AdMeasurementScopesList request
+	AdMeasurementScopesList(ctx context.Context, projectId string, params *AdMeasurementScopesListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdMeasurementScopesCreateWithBody request with any body
+	AdMeasurementScopesCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdMeasurementScopesCreate(ctx context.Context, projectId string, body AdMeasurementScopesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdMeasurementScopesDelete request
+	AdMeasurementScopesDelete(ctx context.Context, projectId string, scopeId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdMeasurementScopesUpdateWithBody request with any body
+	AdMeasurementScopesUpdateWithBody(ctx context.Context, projectId string, scopeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdMeasurementScopesUpdate(ctx context.Context, projectId string, scopeId string, body AdMeasurementScopesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// AdAccountsList request
 	AdAccountsList(ctx context.Context, projectId string, params *AdAccountsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -31315,6 +32236,11 @@ type ClientInterface interface {
 	AdsReportKeywordsWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	AdsReportKeywords(ctx context.Context, projectId string, body AdsReportKeywordsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// AdsReportMeasurementWithBody request with any body
+	AdsReportMeasurementWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	AdsReportMeasurement(ctx context.Context, projectId string, body AdsReportMeasurementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// AdsReportPerformanceWithBody request with any body
 	AdsReportPerformanceWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -32134,6 +33060,11 @@ type ClientInterface interface {
 
 	PaymentProvidersCreate(ctx context.Context, projectId string, body PaymentProvidersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
+	// PaymentProvidersReportCoverageWithBody request with any body
+	PaymentProvidersReportCoverageWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	PaymentProvidersReportCoverage(ctx context.Context, projectId string, body PaymentProvidersReportCoverageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
 	// PaymentProvidersDelete request
 	PaymentProvidersDelete(ctx context.Context, projectId string, paymentProviderId string, reqEditors ...RequestEditorFn) (*http.Response, error)
 
@@ -32593,6 +33524,25 @@ type ClientInterface interface {
 
 	// TrackingDomainsVerify request
 	TrackingDomainsVerify(ctx context.Context, projectId string, trackingDomainId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WebConversionDestinationsList request
+	WebConversionDestinationsList(ctx context.Context, projectId string, params *WebConversionDestinationsListParams, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WebConversionDestinationsExplainWithBody request with any body
+	WebConversionDestinationsExplainWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	WebConversionDestinationsExplain(ctx context.Context, projectId string, body WebConversionDestinationsExplainJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WebConversionDestinationsDelete request
+	WebConversionDestinationsDelete(ctx context.Context, projectId string, destinationId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WebConversionDestinationsGetEvent request
+	WebConversionDestinationsGetEvent(ctx context.Context, projectId string, destinationId string, transactionId string, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	// WebConversionDestinationsUpsertWithBody request with any body
+	WebConversionDestinationsUpsertWithBody(ctx context.Context, projectId string, destinationKey string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error)
+
+	WebConversionDestinationsUpsert(ctx context.Context, projectId string, destinationKey string, body WebConversionDestinationsUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error)
 
 	// WebhooksGetDelivery request
 	WebhooksGetDelivery(ctx context.Context, projectId string, deliveryId string, reqEditors ...RequestEditorFn) (*http.Response, error)
@@ -33555,6 +34505,78 @@ func (c *Client) AdConversionMappingsUpdate(ctx context.Context, projectId strin
 	return c.Client.Do(req)
 }
 
+func (c *Client) AdMeasurementScopesList(ctx context.Context, projectId string, params *AdMeasurementScopesListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdMeasurementScopesListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdMeasurementScopesCreateWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdMeasurementScopesCreateRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdMeasurementScopesCreate(ctx context.Context, projectId string, body AdMeasurementScopesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdMeasurementScopesCreateRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdMeasurementScopesDelete(ctx context.Context, projectId string, scopeId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdMeasurementScopesDeleteRequest(c.Server, projectId, scopeId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdMeasurementScopesUpdateWithBody(ctx context.Context, projectId string, scopeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdMeasurementScopesUpdateRequestWithBody(c.Server, projectId, scopeId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdMeasurementScopesUpdate(ctx context.Context, projectId string, scopeId string, body AdMeasurementScopesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdMeasurementScopesUpdateRequest(c.Server, projectId, scopeId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) AdAccountsList(ctx context.Context, projectId string, params *AdAccountsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAdAccountsListRequest(c.Server, projectId, params)
 	if err != nil {
@@ -34265,6 +35287,30 @@ func (c *Client) AdsReportKeywordsWithBody(ctx context.Context, projectId string
 
 func (c *Client) AdsReportKeywords(ctx context.Context, projectId string, body AdsReportKeywordsJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewAdsReportKeywordsRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsReportMeasurementWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsReportMeasurementRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) AdsReportMeasurement(ctx context.Context, projectId string, body AdsReportMeasurementJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewAdsReportMeasurementRequest(c.Server, projectId, body)
 	if err != nil {
 		return nil, err
 	}
@@ -37875,6 +38921,30 @@ func (c *Client) PaymentProvidersCreate(ctx context.Context, projectId string, b
 	return c.Client.Do(req)
 }
 
+func (c *Client) PaymentProvidersReportCoverageWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPaymentProvidersReportCoverageRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) PaymentProvidersReportCoverage(ctx context.Context, projectId string, body PaymentProvidersReportCoverageJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewPaymentProvidersReportCoverageRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
 func (c *Client) PaymentProvidersDelete(ctx context.Context, projectId string, paymentProviderId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewPaymentProvidersDeleteRequest(c.Server, projectId, paymentProviderId)
 	if err != nil {
@@ -39881,6 +40951,90 @@ func (c *Client) TrackingDomainsGet(ctx context.Context, projectId string, track
 
 func (c *Client) TrackingDomainsVerify(ctx context.Context, projectId string, trackingDomainId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
 	req, err := NewTrackingDomainsVerifyRequest(c.Server, projectId, trackingDomainId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WebConversionDestinationsList(ctx context.Context, projectId string, params *WebConversionDestinationsListParams, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWebConversionDestinationsListRequest(c.Server, projectId, params)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WebConversionDestinationsExplainWithBody(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWebConversionDestinationsExplainRequestWithBody(c.Server, projectId, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WebConversionDestinationsExplain(ctx context.Context, projectId string, body WebConversionDestinationsExplainJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWebConversionDestinationsExplainRequest(c.Server, projectId, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WebConversionDestinationsDelete(ctx context.Context, projectId string, destinationId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWebConversionDestinationsDeleteRequest(c.Server, projectId, destinationId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WebConversionDestinationsGetEvent(ctx context.Context, projectId string, destinationId string, transactionId string, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWebConversionDestinationsGetEventRequest(c.Server, projectId, destinationId, transactionId)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WebConversionDestinationsUpsertWithBody(ctx context.Context, projectId string, destinationKey string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWebConversionDestinationsUpsertRequestWithBody(c.Server, projectId, destinationKey, contentType, body)
+	if err != nil {
+		return nil, err
+	}
+	req = req.WithContext(ctx)
+	if err := c.applyEditors(ctx, req, reqEditors); err != nil {
+		return nil, err
+	}
+	return c.Client.Do(req)
+}
+
+func (c *Client) WebConversionDestinationsUpsert(ctx context.Context, projectId string, destinationKey string, body WebConversionDestinationsUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*http.Response, error) {
+	req, err := NewWebConversionDestinationsUpsertRequest(c.Server, projectId, destinationKey, body)
 	if err != nil {
 		return nil, err
 	}
@@ -42988,6 +44142,220 @@ func NewAdConversionMappingsUpdateRequestWithBody(server string, projectId strin
 	return req, nil
 }
 
+// NewAdMeasurementScopesListRequest generates requests for AdMeasurementScopesList
+func NewAdMeasurementScopesListRequest(server string, projectId string, params *AdMeasurementScopesListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-measurement-scopes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdMeasurementScopesCreateRequest calls the generic AdMeasurementScopesCreate builder with application/json body
+func NewAdMeasurementScopesCreateRequest(server string, projectId string, body AdMeasurementScopesCreateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdMeasurementScopesCreateRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewAdMeasurementScopesCreateRequestWithBody generates requests for AdMeasurementScopesCreate with any type of body
+func NewAdMeasurementScopesCreateRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-measurement-scopes", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdMeasurementScopesDeleteRequest generates requests for AdMeasurementScopesDelete
+func NewAdMeasurementScopesDeleteRequest(server string, projectId string, scopeId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "scopeId", runtime.ParamLocationPath, scopeId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-measurement-scopes/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewAdMeasurementScopesUpdateRequest calls the generic AdMeasurementScopesUpdate builder with application/json body
+func NewAdMeasurementScopesUpdateRequest(server string, projectId string, scopeId string, body AdMeasurementScopesUpdateJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdMeasurementScopesUpdateRequestWithBody(server, projectId, scopeId, "application/json", bodyReader)
+}
+
+// NewAdMeasurementScopesUpdateRequestWithBody generates requests for AdMeasurementScopesUpdate with any type of body
+func NewAdMeasurementScopesUpdateRequestWithBody(server string, projectId string, scopeId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "scopeId", runtime.ParamLocationPath, scopeId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ad-measurement-scopes/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PATCH", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewAdAccountsListRequest generates requests for AdAccountsList
 func NewAdAccountsListRequest(server string, projectId string, params *AdAccountsListParams) (*http.Request, error) {
 	var err error
@@ -45299,6 +46667,53 @@ func NewAdsReportKeywordsRequestWithBody(server string, projectId string, conten
 	}
 
 	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/reports/keywords", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewAdsReportMeasurementRequest calls the generic AdsReportMeasurement builder with application/json body
+func NewAdsReportMeasurementRequest(server string, projectId string, body AdsReportMeasurementJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewAdsReportMeasurementRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewAdsReportMeasurementRequestWithBody generates requests for AdsReportMeasurement with any type of body
+func NewAdsReportMeasurementRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/ads/reports/measurement", pathParam0)
 	if operationPath[0] == '/' {
 		operationPath = "." + operationPath
 	}
@@ -58134,6 +59549,53 @@ func NewPaymentProvidersCreateRequestWithBody(server string, projectId string, c
 	return req, nil
 }
 
+// NewPaymentProvidersReportCoverageRequest calls the generic PaymentProvidersReportCoverage builder with application/json body
+func NewPaymentProvidersReportCoverageRequest(server string, projectId string, body PaymentProvidersReportCoverageJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewPaymentProvidersReportCoverageRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewPaymentProvidersReportCoverageRequestWithBody generates requests for PaymentProvidersReportCoverage with any type of body
+func NewPaymentProvidersReportCoverageRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/payment-providers/reports/coverage", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
 // NewPaymentProvidersDeleteRequest generates requests for PaymentProvidersDelete
 func NewPaymentProvidersDeleteRequest(server string, projectId string, paymentProviderId string) (*http.Request, error) {
 	var err error
@@ -65349,6 +66811,268 @@ func NewTrackingDomainsVerifyRequest(server string, projectId string, trackingDo
 	if err != nil {
 		return nil, err
 	}
+
+	return req, nil
+}
+
+// NewWebConversionDestinationsListRequest generates requests for WebConversionDestinationsList
+func NewWebConversionDestinationsListRequest(server string, projectId string, params *WebConversionDestinationsListParams) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/web-conversion-destinations", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if params != nil {
+		queryValues := queryURL.Query()
+
+		if params.Cursor != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "cursor", runtime.ParamLocationQuery, *params.Cursor); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		if params.Limit != nil {
+
+			if queryFrag, err := runtime.StyleParamWithLocation("form", true, "limit", runtime.ParamLocationQuery, *params.Limit); err != nil {
+				return nil, err
+			} else if parsed, err := url.ParseQuery(queryFrag); err != nil {
+				return nil, err
+			} else {
+				for k, v := range parsed {
+					for _, v2 := range v {
+						queryValues.Add(k, v2)
+					}
+				}
+			}
+
+		}
+
+		queryURL.RawQuery = queryValues.Encode()
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewWebConversionDestinationsExplainRequest calls the generic WebConversionDestinationsExplain builder with application/json body
+func NewWebConversionDestinationsExplainRequest(server string, projectId string, body WebConversionDestinationsExplainJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewWebConversionDestinationsExplainRequestWithBody(server, projectId, "application/json", bodyReader)
+}
+
+// NewWebConversionDestinationsExplainRequestWithBody generates requests for WebConversionDestinationsExplain with any type of body
+func NewWebConversionDestinationsExplainRequestWithBody(server string, projectId string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/web-conversion-destinations/explain", pathParam0)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("POST", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
+
+	return req, nil
+}
+
+// NewWebConversionDestinationsDeleteRequest generates requests for WebConversionDestinationsDelete
+func NewWebConversionDestinationsDeleteRequest(server string, projectId string, destinationId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "destinationId", runtime.ParamLocationPath, destinationId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/web-conversion-destinations/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("DELETE", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewWebConversionDestinationsGetEventRequest generates requests for WebConversionDestinationsGetEvent
+func NewWebConversionDestinationsGetEventRequest(server string, projectId string, destinationId string, transactionId string) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "destinationId", runtime.ParamLocationPath, destinationId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam2 string
+
+	pathParam2, err = runtime.StyleParamWithLocation("simple", false, "transactionId", runtime.ParamLocationPath, transactionId)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/web-conversion-destinations/%s/events/%s", pathParam0, pathParam1, pathParam2)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("GET", queryURL.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+
+	return req, nil
+}
+
+// NewWebConversionDestinationsUpsertRequest calls the generic WebConversionDestinationsUpsert builder with application/json body
+func NewWebConversionDestinationsUpsertRequest(server string, projectId string, destinationKey string, body WebConversionDestinationsUpsertJSONRequestBody) (*http.Request, error) {
+	var bodyReader io.Reader
+	buf, err := json.Marshal(body)
+	if err != nil {
+		return nil, err
+	}
+	bodyReader = bytes.NewReader(buf)
+	return NewWebConversionDestinationsUpsertRequestWithBody(server, projectId, destinationKey, "application/json", bodyReader)
+}
+
+// NewWebConversionDestinationsUpsertRequestWithBody generates requests for WebConversionDestinationsUpsert with any type of body
+func NewWebConversionDestinationsUpsertRequestWithBody(server string, projectId string, destinationKey string, contentType string, body io.Reader) (*http.Request, error) {
+	var err error
+
+	var pathParam0 string
+
+	pathParam0, err = runtime.StyleParamWithLocation("simple", false, "projectId", runtime.ParamLocationPath, projectId)
+	if err != nil {
+		return nil, err
+	}
+
+	var pathParam1 string
+
+	pathParam1, err = runtime.StyleParamWithLocation("simple", false, "destinationKey", runtime.ParamLocationPath, destinationKey)
+	if err != nil {
+		return nil, err
+	}
+
+	serverURL, err := url.Parse(server)
+	if err != nil {
+		return nil, err
+	}
+
+	operationPath := fmt.Sprintf("/api/v1/projects/%s/web-conversion-destinations/%s", pathParam0, pathParam1)
+	if operationPath[0] == '/' {
+		operationPath = "." + operationPath
+	}
+
+	queryURL, err := serverURL.Parse(operationPath)
+	if err != nil {
+		return nil, err
+	}
+
+	req, err := http.NewRequest("PUT", queryURL.String(), body)
+	if err != nil {
+		return nil, err
+	}
+
+	req.Header.Add("Content-Type", contentType)
 
 	return req, nil
 }
@@ -73376,6 +75100,22 @@ type ClientWithResponsesInterface interface {
 
 	AdConversionMappingsUpdateWithResponse(ctx context.Context, projectId string, mappingId string, body AdConversionMappingsUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdConversionMappingsUpdateResponse, error)
 
+	// AdMeasurementScopesListWithResponse request
+	AdMeasurementScopesListWithResponse(ctx context.Context, projectId string, params *AdMeasurementScopesListParams, reqEditors ...RequestEditorFn) (*AdMeasurementScopesListResponse, error)
+
+	// AdMeasurementScopesCreateWithBodyWithResponse request with any body
+	AdMeasurementScopesCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdMeasurementScopesCreateResponse, error)
+
+	AdMeasurementScopesCreateWithResponse(ctx context.Context, projectId string, body AdMeasurementScopesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdMeasurementScopesCreateResponse, error)
+
+	// AdMeasurementScopesDeleteWithResponse request
+	AdMeasurementScopesDeleteWithResponse(ctx context.Context, projectId string, scopeId string, reqEditors ...RequestEditorFn) (*AdMeasurementScopesDeleteResponse, error)
+
+	// AdMeasurementScopesUpdateWithBodyWithResponse request with any body
+	AdMeasurementScopesUpdateWithBodyWithResponse(ctx context.Context, projectId string, scopeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdMeasurementScopesUpdateResponse, error)
+
+	AdMeasurementScopesUpdateWithResponse(ctx context.Context, projectId string, scopeId string, body AdMeasurementScopesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdMeasurementScopesUpdateResponse, error)
+
 	// AdAccountsListWithResponse request
 	AdAccountsListWithResponse(ctx context.Context, projectId string, params *AdAccountsListParams, reqEditors ...RequestEditorFn) (*AdAccountsListResponse, error)
 
@@ -73536,6 +75276,11 @@ type ClientWithResponsesInterface interface {
 	AdsReportKeywordsWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsReportKeywordsResponse, error)
 
 	AdsReportKeywordsWithResponse(ctx context.Context, projectId string, body AdsReportKeywordsJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsReportKeywordsResponse, error)
+
+	// AdsReportMeasurementWithBodyWithResponse request with any body
+	AdsReportMeasurementWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsReportMeasurementResponse, error)
+
+	AdsReportMeasurementWithResponse(ctx context.Context, projectId string, body AdsReportMeasurementJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsReportMeasurementResponse, error)
 
 	// AdsReportPerformanceWithBodyWithResponse request with any body
 	AdsReportPerformanceWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsReportPerformanceResponse, error)
@@ -74355,6 +76100,11 @@ type ClientWithResponsesInterface interface {
 
 	PaymentProvidersCreateWithResponse(ctx context.Context, projectId string, body PaymentProvidersCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*PaymentProvidersCreateResponse, error)
 
+	// PaymentProvidersReportCoverageWithBodyWithResponse request with any body
+	PaymentProvidersReportCoverageWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaymentProvidersReportCoverageResponse, error)
+
+	PaymentProvidersReportCoverageWithResponse(ctx context.Context, projectId string, body PaymentProvidersReportCoverageJSONRequestBody, reqEditors ...RequestEditorFn) (*PaymentProvidersReportCoverageResponse, error)
+
 	// PaymentProvidersDeleteWithResponse request
 	PaymentProvidersDeleteWithResponse(ctx context.Context, projectId string, paymentProviderId string, reqEditors ...RequestEditorFn) (*PaymentProvidersDeleteResponse, error)
 
@@ -74814,6 +76564,25 @@ type ClientWithResponsesInterface interface {
 
 	// TrackingDomainsVerifyWithResponse request
 	TrackingDomainsVerifyWithResponse(ctx context.Context, projectId string, trackingDomainId string, reqEditors ...RequestEditorFn) (*TrackingDomainsVerifyResponse, error)
+
+	// WebConversionDestinationsListWithResponse request
+	WebConversionDestinationsListWithResponse(ctx context.Context, projectId string, params *WebConversionDestinationsListParams, reqEditors ...RequestEditorFn) (*WebConversionDestinationsListResponse, error)
+
+	// WebConversionDestinationsExplainWithBodyWithResponse request with any body
+	WebConversionDestinationsExplainWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WebConversionDestinationsExplainResponse, error)
+
+	WebConversionDestinationsExplainWithResponse(ctx context.Context, projectId string, body WebConversionDestinationsExplainJSONRequestBody, reqEditors ...RequestEditorFn) (*WebConversionDestinationsExplainResponse, error)
+
+	// WebConversionDestinationsDeleteWithResponse request
+	WebConversionDestinationsDeleteWithResponse(ctx context.Context, projectId string, destinationId string, reqEditors ...RequestEditorFn) (*WebConversionDestinationsDeleteResponse, error)
+
+	// WebConversionDestinationsGetEventWithResponse request
+	WebConversionDestinationsGetEventWithResponse(ctx context.Context, projectId string, destinationId string, transactionId string, reqEditors ...RequestEditorFn) (*WebConversionDestinationsGetEventResponse, error)
+
+	// WebConversionDestinationsUpsertWithBodyWithResponse request with any body
+	WebConversionDestinationsUpsertWithBodyWithResponse(ctx context.Context, projectId string, destinationKey string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WebConversionDestinationsUpsertResponse, error)
+
+	WebConversionDestinationsUpsertWithResponse(ctx context.Context, projectId string, destinationKey string, body WebConversionDestinationsUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*WebConversionDestinationsUpsertResponse, error)
 
 	// WebhooksGetDeliveryWithResponse request
 	WebhooksGetDeliveryWithResponse(ctx context.Context, projectId string, deliveryId string, reqEditors ...RequestEditorFn) (*WebhooksGetDeliveryResponse, error)
@@ -76307,6 +78076,123 @@ func (r AdConversionMappingsUpdateResponse) StatusCode() int {
 	return 0
 }
 
+type AdMeasurementScopesListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []AdMeasurementScope `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON409 *ConflictErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdMeasurementScopesListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdMeasurementScopesListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdMeasurementScopesCreateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON201      *AdMeasurementScope
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdMeasurementScopesCreateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdMeasurementScopesCreateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdMeasurementScopesDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdMeasurementScopesDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdMeasurementScopesDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdMeasurementScopesUpdateResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdMeasurementScope
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdMeasurementScopesUpdateResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdMeasurementScopesUpdateResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type AdAccountsListResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -77469,6 +79355,33 @@ func (r AdsReportKeywordsResponse) Status() string {
 
 // StatusCode returns HTTPResponse.StatusCode
 func (r AdsReportKeywordsResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type AdsReportMeasurementResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *AdsMeasurementReport
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r AdsReportMeasurementResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r AdsReportMeasurementResponse) StatusCode() int {
 	if r.HTTPResponse != nil {
 		return r.HTTPResponse.StatusCode
 	}
@@ -83811,6 +85724,33 @@ func (r PaymentProvidersCreateResponse) StatusCode() int {
 	return 0
 }
 
+type PaymentProvidersReportCoverageResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *PaymentCoverageReport
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r PaymentProvidersReportCoverageResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r PaymentProvidersReportCoverageResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type PaymentProvidersDeleteResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -87373,6 +89313,151 @@ func (r TrackingDomainsVerifyResponse) StatusCode() int {
 	return 0
 }
 
+type WebConversionDestinationsListResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *struct {
+		// Data The items on this page, in list order.
+		Data []WebConversionDestination `json:"data"`
+
+		// PageInfo Where this page ends.
+		PageInfo PageInfo `json:"pageInfo"`
+	}
+	JSON400 *InvalidRequestErrorJsonEncoding
+	JSON401 *UnauthenticatedErrorJsonEncoding
+	JSON403 *PermissionDeniedErrorJsonEncoding
+	JSON404 *NotFoundErrorJsonEncoding
+	JSON409 *ConflictErrorJsonEncoding
+	JSON500 *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r WebConversionDestinationsListResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WebConversionDestinationsListResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type WebConversionDestinationsExplainResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WebConversionPreview
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r WebConversionDestinationsExplainResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WebConversionDestinationsExplainResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type WebConversionDestinationsDeleteResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r WebConversionDestinationsDeleteResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WebConversionDestinationsDeleteResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type WebConversionDestinationsGetEventResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WebConversionEvent
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r WebConversionDestinationsGetEventResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WebConversionDestinationsGetEventResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
+type WebConversionDestinationsUpsertResponse struct {
+	Body         []byte
+	HTTPResponse *http.Response
+	JSON200      *WebConversionDestination
+	JSON400      *InvalidRequestErrorJsonEncoding
+	JSON401      *UnauthenticatedErrorJsonEncoding
+	JSON403      *PermissionDeniedErrorJsonEncoding
+	JSON404      *NotFoundErrorJsonEncoding
+	JSON409      *ConflictErrorJsonEncoding
+	JSON500      *InternalErrorJsonEncoding
+}
+
+// Status returns HTTPResponse.Status
+func (r WebConversionDestinationsUpsertResponse) Status() string {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.Status
+	}
+	return http.StatusText(0)
+}
+
+// StatusCode returns HTTPResponse.StatusCode
+func (r WebConversionDestinationsUpsertResponse) StatusCode() int {
+	if r.HTTPResponse != nil {
+		return r.HTTPResponse.StatusCode
+	}
+	return 0
+}
+
 type WebhooksGetDeliveryResponse struct {
 	Body         []byte
 	HTTPResponse *http.Response
@@ -89194,6 +91279,58 @@ func (c *ClientWithResponses) AdConversionMappingsUpdateWithResponse(ctx context
 	return ParseAdConversionMappingsUpdateResponse(rsp)
 }
 
+// AdMeasurementScopesListWithResponse request returning *AdMeasurementScopesListResponse
+func (c *ClientWithResponses) AdMeasurementScopesListWithResponse(ctx context.Context, projectId string, params *AdMeasurementScopesListParams, reqEditors ...RequestEditorFn) (*AdMeasurementScopesListResponse, error) {
+	rsp, err := c.AdMeasurementScopesList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdMeasurementScopesListResponse(rsp)
+}
+
+// AdMeasurementScopesCreateWithBodyWithResponse request with arbitrary body returning *AdMeasurementScopesCreateResponse
+func (c *ClientWithResponses) AdMeasurementScopesCreateWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdMeasurementScopesCreateResponse, error) {
+	rsp, err := c.AdMeasurementScopesCreateWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdMeasurementScopesCreateResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdMeasurementScopesCreateWithResponse(ctx context.Context, projectId string, body AdMeasurementScopesCreateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdMeasurementScopesCreateResponse, error) {
+	rsp, err := c.AdMeasurementScopesCreate(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdMeasurementScopesCreateResponse(rsp)
+}
+
+// AdMeasurementScopesDeleteWithResponse request returning *AdMeasurementScopesDeleteResponse
+func (c *ClientWithResponses) AdMeasurementScopesDeleteWithResponse(ctx context.Context, projectId string, scopeId string, reqEditors ...RequestEditorFn) (*AdMeasurementScopesDeleteResponse, error) {
+	rsp, err := c.AdMeasurementScopesDelete(ctx, projectId, scopeId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdMeasurementScopesDeleteResponse(rsp)
+}
+
+// AdMeasurementScopesUpdateWithBodyWithResponse request with arbitrary body returning *AdMeasurementScopesUpdateResponse
+func (c *ClientWithResponses) AdMeasurementScopesUpdateWithBodyWithResponse(ctx context.Context, projectId string, scopeId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdMeasurementScopesUpdateResponse, error) {
+	rsp, err := c.AdMeasurementScopesUpdateWithBody(ctx, projectId, scopeId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdMeasurementScopesUpdateResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdMeasurementScopesUpdateWithResponse(ctx context.Context, projectId string, scopeId string, body AdMeasurementScopesUpdateJSONRequestBody, reqEditors ...RequestEditorFn) (*AdMeasurementScopesUpdateResponse, error) {
+	rsp, err := c.AdMeasurementScopesUpdate(ctx, projectId, scopeId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdMeasurementScopesUpdateResponse(rsp)
+}
+
 // AdAccountsListWithResponse request returning *AdAccountsListResponse
 func (c *ClientWithResponses) AdAccountsListWithResponse(ctx context.Context, projectId string, params *AdAccountsListParams, reqEditors ...RequestEditorFn) (*AdAccountsListResponse, error) {
 	rsp, err := c.AdAccountsList(ctx, projectId, params, reqEditors...)
@@ -89713,6 +91850,23 @@ func (c *ClientWithResponses) AdsReportKeywordsWithResponse(ctx context.Context,
 		return nil, err
 	}
 	return ParseAdsReportKeywordsResponse(rsp)
+}
+
+// AdsReportMeasurementWithBodyWithResponse request with arbitrary body returning *AdsReportMeasurementResponse
+func (c *ClientWithResponses) AdsReportMeasurementWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*AdsReportMeasurementResponse, error) {
+	rsp, err := c.AdsReportMeasurementWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsReportMeasurementResponse(rsp)
+}
+
+func (c *ClientWithResponses) AdsReportMeasurementWithResponse(ctx context.Context, projectId string, body AdsReportMeasurementJSONRequestBody, reqEditors ...RequestEditorFn) (*AdsReportMeasurementResponse, error) {
+	rsp, err := c.AdsReportMeasurement(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseAdsReportMeasurementResponse(rsp)
 }
 
 // AdsReportPerformanceWithBodyWithResponse request with arbitrary body returning *AdsReportPerformanceResponse
@@ -92333,6 +94487,23 @@ func (c *ClientWithResponses) PaymentProvidersCreateWithResponse(ctx context.Con
 	return ParsePaymentProvidersCreateResponse(rsp)
 }
 
+// PaymentProvidersReportCoverageWithBodyWithResponse request with arbitrary body returning *PaymentProvidersReportCoverageResponse
+func (c *ClientWithResponses) PaymentProvidersReportCoverageWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*PaymentProvidersReportCoverageResponse, error) {
+	rsp, err := c.PaymentProvidersReportCoverageWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePaymentProvidersReportCoverageResponse(rsp)
+}
+
+func (c *ClientWithResponses) PaymentProvidersReportCoverageWithResponse(ctx context.Context, projectId string, body PaymentProvidersReportCoverageJSONRequestBody, reqEditors ...RequestEditorFn) (*PaymentProvidersReportCoverageResponse, error) {
+	rsp, err := c.PaymentProvidersReportCoverage(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParsePaymentProvidersReportCoverageResponse(rsp)
+}
+
 // PaymentProvidersDeleteWithResponse request returning *PaymentProvidersDeleteResponse
 func (c *ClientWithResponses) PaymentProvidersDeleteWithResponse(ctx context.Context, projectId string, paymentProviderId string, reqEditors ...RequestEditorFn) (*PaymentProvidersDeleteResponse, error) {
 	rsp, err := c.PaymentProvidersDelete(ctx, projectId, paymentProviderId, reqEditors...)
@@ -93799,6 +95970,67 @@ func (c *ClientWithResponses) TrackingDomainsVerifyWithResponse(ctx context.Cont
 		return nil, err
 	}
 	return ParseTrackingDomainsVerifyResponse(rsp)
+}
+
+// WebConversionDestinationsListWithResponse request returning *WebConversionDestinationsListResponse
+func (c *ClientWithResponses) WebConversionDestinationsListWithResponse(ctx context.Context, projectId string, params *WebConversionDestinationsListParams, reqEditors ...RequestEditorFn) (*WebConversionDestinationsListResponse, error) {
+	rsp, err := c.WebConversionDestinationsList(ctx, projectId, params, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWebConversionDestinationsListResponse(rsp)
+}
+
+// WebConversionDestinationsExplainWithBodyWithResponse request with arbitrary body returning *WebConversionDestinationsExplainResponse
+func (c *ClientWithResponses) WebConversionDestinationsExplainWithBodyWithResponse(ctx context.Context, projectId string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WebConversionDestinationsExplainResponse, error) {
+	rsp, err := c.WebConversionDestinationsExplainWithBody(ctx, projectId, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWebConversionDestinationsExplainResponse(rsp)
+}
+
+func (c *ClientWithResponses) WebConversionDestinationsExplainWithResponse(ctx context.Context, projectId string, body WebConversionDestinationsExplainJSONRequestBody, reqEditors ...RequestEditorFn) (*WebConversionDestinationsExplainResponse, error) {
+	rsp, err := c.WebConversionDestinationsExplain(ctx, projectId, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWebConversionDestinationsExplainResponse(rsp)
+}
+
+// WebConversionDestinationsDeleteWithResponse request returning *WebConversionDestinationsDeleteResponse
+func (c *ClientWithResponses) WebConversionDestinationsDeleteWithResponse(ctx context.Context, projectId string, destinationId string, reqEditors ...RequestEditorFn) (*WebConversionDestinationsDeleteResponse, error) {
+	rsp, err := c.WebConversionDestinationsDelete(ctx, projectId, destinationId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWebConversionDestinationsDeleteResponse(rsp)
+}
+
+// WebConversionDestinationsGetEventWithResponse request returning *WebConversionDestinationsGetEventResponse
+func (c *ClientWithResponses) WebConversionDestinationsGetEventWithResponse(ctx context.Context, projectId string, destinationId string, transactionId string, reqEditors ...RequestEditorFn) (*WebConversionDestinationsGetEventResponse, error) {
+	rsp, err := c.WebConversionDestinationsGetEvent(ctx, projectId, destinationId, transactionId, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWebConversionDestinationsGetEventResponse(rsp)
+}
+
+// WebConversionDestinationsUpsertWithBodyWithResponse request with arbitrary body returning *WebConversionDestinationsUpsertResponse
+func (c *ClientWithResponses) WebConversionDestinationsUpsertWithBodyWithResponse(ctx context.Context, projectId string, destinationKey string, contentType string, body io.Reader, reqEditors ...RequestEditorFn) (*WebConversionDestinationsUpsertResponse, error) {
+	rsp, err := c.WebConversionDestinationsUpsertWithBody(ctx, projectId, destinationKey, contentType, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWebConversionDestinationsUpsertResponse(rsp)
+}
+
+func (c *ClientWithResponses) WebConversionDestinationsUpsertWithResponse(ctx context.Context, projectId string, destinationKey string, body WebConversionDestinationsUpsertJSONRequestBody, reqEditors ...RequestEditorFn) (*WebConversionDestinationsUpsertResponse, error) {
+	rsp, err := c.WebConversionDestinationsUpsert(ctx, projectId, destinationKey, body, reqEditors...)
+	if err != nil {
+		return nil, err
+	}
+	return ParseWebConversionDestinationsUpsertResponse(rsp)
 }
 
 // WebhooksGetDeliveryWithResponse request returning *WebhooksGetDeliveryResponse
@@ -97274,6 +99506,277 @@ func ParseAdConversionMappingsUpdateResponse(rsp *http.Response) (*AdConversionM
 	return response, nil
 }
 
+// ParseAdMeasurementScopesListResponse parses an HTTP response from a AdMeasurementScopesListWithResponse call
+func ParseAdMeasurementScopesListResponse(rsp *http.Response) (*AdMeasurementScopesListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdMeasurementScopesListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []AdMeasurementScope `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdMeasurementScopesCreateResponse parses an HTTP response from a AdMeasurementScopesCreateWithResponse call
+func ParseAdMeasurementScopesCreateResponse(rsp *http.Response) (*AdMeasurementScopesCreateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdMeasurementScopesCreateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 201:
+		var dest AdMeasurementScope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON201 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdMeasurementScopesDeleteResponse parses an HTTP response from a AdMeasurementScopesDeleteWithResponse call
+func ParseAdMeasurementScopesDeleteResponse(rsp *http.Response) (*AdMeasurementScopesDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdMeasurementScopesDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdMeasurementScopesUpdateResponse parses an HTTP response from a AdMeasurementScopesUpdateWithResponse call
+func ParseAdMeasurementScopesUpdateResponse(rsp *http.Response) (*AdMeasurementScopesUpdateResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdMeasurementScopesUpdateResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdMeasurementScope
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParseAdAccountsListResponse parses an HTTP response from a AdAccountsListWithResponse call
 func ParseAdAccountsListResponse(rsp *http.Response) (*AdAccountsListResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -100013,6 +102516,67 @@ func ParseAdsReportKeywordsResponse(rsp *http.Response) (*AdsReportKeywordsRespo
 	switch {
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
 		var dest AdsKeywordsReport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseAdsReportMeasurementResponse parses an HTTP response from a AdsReportMeasurementWithResponse call
+func ParseAdsReportMeasurementResponse(rsp *http.Response) (*AdsReportMeasurementResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &AdsReportMeasurementResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest AdsMeasurementReport
 		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
 			return nil, err
 		}
@@ -114526,6 +117090,67 @@ func ParsePaymentProvidersCreateResponse(rsp *http.Response) (*PaymentProvidersC
 	return response, nil
 }
 
+// ParsePaymentProvidersReportCoverageResponse parses an HTTP response from a PaymentProvidersReportCoverageWithResponse call
+func ParsePaymentProvidersReportCoverageResponse(rsp *http.Response) (*PaymentProvidersReportCoverageResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &PaymentProvidersReportCoverageResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest PaymentCoverageReport
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
 // ParsePaymentProvidersDeleteResponse parses an HTTP response from a PaymentProvidersDeleteWithResponse call
 func ParsePaymentProvidersDeleteResponse(rsp *http.Response) (*PaymentProvidersDeleteResponse, error) {
 	bodyBytes, err := io.ReadAll(rsp.Body)
@@ -122567,6 +125192,345 @@ func ParseTrackingDomainsVerifyResponse(rsp *http.Response) (*TrackingDomainsVer
 			return nil, err
 		}
 		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWebConversionDestinationsListResponse parses an HTTP response from a WebConversionDestinationsListWithResponse call
+func ParseWebConversionDestinationsListResponse(rsp *http.Response) (*WebConversionDestinationsListResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WebConversionDestinationsListResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest struct {
+			// Data The items on this page, in list order.
+			Data []WebConversionDestination `json:"data"`
+
+			// PageInfo Where this page ends.
+			PageInfo PageInfo `json:"pageInfo"`
+		}
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWebConversionDestinationsExplainResponse parses an HTTP response from a WebConversionDestinationsExplainWithResponse call
+func ParseWebConversionDestinationsExplainResponse(rsp *http.Response) (*WebConversionDestinationsExplainResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WebConversionDestinationsExplainResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WebConversionPreview
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWebConversionDestinationsDeleteResponse parses an HTTP response from a WebConversionDestinationsDeleteWithResponse call
+func ParseWebConversionDestinationsDeleteResponse(rsp *http.Response) (*WebConversionDestinationsDeleteResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WebConversionDestinationsDeleteResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWebConversionDestinationsGetEventResponse parses an HTTP response from a WebConversionDestinationsGetEventWithResponse call
+func ParseWebConversionDestinationsGetEventResponse(rsp *http.Response) (*WebConversionDestinationsGetEventResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WebConversionDestinationsGetEventResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WebConversionEvent
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
+		var dest InternalErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON500 = &dest
+
+	}
+
+	return response, nil
+}
+
+// ParseWebConversionDestinationsUpsertResponse parses an HTTP response from a WebConversionDestinationsUpsertWithResponse call
+func ParseWebConversionDestinationsUpsertResponse(rsp *http.Response) (*WebConversionDestinationsUpsertResponse, error) {
+	bodyBytes, err := io.ReadAll(rsp.Body)
+	defer func() { _ = rsp.Body.Close() }()
+	if err != nil {
+		return nil, err
+	}
+
+	response := &WebConversionDestinationsUpsertResponse{
+		Body:         bodyBytes,
+		HTTPResponse: rsp,
+	}
+
+	switch {
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 200:
+		var dest WebConversionDestination
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON200 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 400:
+		var dest InvalidRequestErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON400 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 401:
+		var dest UnauthenticatedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON401 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 403:
+		var dest PermissionDeniedErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON403 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 404:
+		var dest NotFoundErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON404 = &dest
+
+	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 409:
+		var dest ConflictErrorJsonEncoding
+		if err := json.Unmarshal(bodyBytes, &dest); err != nil {
+			return nil, err
+		}
+		response.JSON409 = &dest
 
 	case strings.Contains(rsp.Header.Get("Content-Type"), "json") && rsp.StatusCode == 500:
 		var dest InternalErrorJsonEncoding

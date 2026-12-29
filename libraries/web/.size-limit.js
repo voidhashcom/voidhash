@@ -15,7 +15,7 @@ export default [
     path: "dist/index.mjs",
     import: "{ createVoidhashClient }",
     gzip: true,
-    limit: "60.3 kB",
+    limit: "60.5 kB",
     modifyEsbuildConfig: countEffect,
   },
   {
@@ -27,13 +27,13 @@ export default [
         "{ VoidhashProvider, useAnalytics, useFeatureFlag, useFeatureFlags, useVoidhash }",
     },
     gzip: true,
-    limit: "62.5 kB",
+    limit: "62.7 kB",
     modifyEsbuildConfig: countEffect,
   },
   {
     name: "script tag: voidhash.global.js, effect included",
     path: "dist/voidhash.global.js",
     gzip: true,
-    limit: "61 kB",
+    limit: "61.3 kB",
   },
 ];

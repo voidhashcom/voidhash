@@ -205,6 +205,36 @@ export const groupCoreClient = <ProjectIdError>(
         ),
       ),
   },
+  adMeasurementScopes: {
+    create: (request: {
+      payload: Parameters<VoidhashCoreClient["adMeasurementScopesCreate"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adMeasurementScopesCreate(resolvedProjectId, request.payload),
+      ),
+    delete: (request: { params: { readonly scopeId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adMeasurementScopesDelete(resolvedProjectId, request.params["scopeId"]),
+      ),
+    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adMeasurementScopesList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+        }),
+      ),
+    update: (request: {
+      params: { readonly scopeId: string };
+      payload: Parameters<VoidhashCoreClient["adMeasurementScopesUpdate"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adMeasurementScopesUpdate(
+          resolvedProjectId,
+          request.params["scopeId"],
+          request.payload,
+        ),
+      ),
+  },
   ads: {
     archiveAd: (request: { params: { readonly adId: string } }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
@@ -438,6 +468,12 @@ export const groupCoreClient = <ProjectIdError>(
     }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.adsReportKeywords(resolvedProjectId, request.payload),
+      ),
+    reportMeasurement: (request: {
+      payload: Parameters<VoidhashCoreClient["adsReportMeasurement"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.adsReportMeasurement(resolvedProjectId, request.payload),
       ),
     reportPerformance: (request: {
       payload: Parameters<VoidhashCoreClient["adsReportPerformance"]>[1];
@@ -2633,6 +2669,12 @@ export const groupCoreClient = <ProjectIdError>(
           { cursor: request.params["cursor"], limit: request.params["limit"] },
         ),
       ),
+    reportCoverage: (request: {
+      payload: Parameters<VoidhashCoreClient["paymentProvidersReportCoverage"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.paymentProvidersReportCoverage(resolvedProjectId, request.payload),
+      ),
     test: (request: {
       params: { readonly paymentProviderId: string; readonly environment?: "production" | "test" };
     }) =>
@@ -3812,6 +3854,46 @@ export const groupCoreClient = <ProjectIdError>(
     query: (request: { payload: Parameters<VoidhashCoreClient["voidqlQuery"]>[1] }) =>
       Effect.flatMap(projectId, (resolvedProjectId) =>
         client.voidqlQuery(resolvedProjectId, request.payload),
+      ),
+  },
+  webConversionDestinations: {
+    delete: (request: { params: { readonly destinationId: string } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.webConversionDestinationsDelete(resolvedProjectId, request.params["destinationId"]),
+      ),
+    explain: (request: {
+      payload: Parameters<VoidhashCoreClient["webConversionDestinationsExplain"]>[1];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.webConversionDestinationsExplain(resolvedProjectId, request.payload),
+      ),
+    getEvent: (request: {
+      params: { readonly destinationId: string; readonly transactionId: string };
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.webConversionDestinationsGetEvent(
+          resolvedProjectId,
+          request.params["destinationId"],
+          request.params["transactionId"],
+        ),
+      ),
+    list: (request?: { params?: { readonly cursor?: string; readonly limit?: number } }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.webConversionDestinationsList(resolvedProjectId, {
+          cursor: request?.params?.["cursor"],
+          limit: request?.params?.["limit"],
+        }),
+      ),
+    upsert: (request: {
+      params: { readonly destinationKey: string };
+      payload: Parameters<VoidhashCoreClient["webConversionDestinationsUpsert"]>[2];
+    }) =>
+      Effect.flatMap(projectId, (resolvedProjectId) =>
+        client.webConversionDestinationsUpsert(
+          resolvedProjectId,
+          request.params["destinationKey"],
+          request.payload,
+        ),
       ),
   },
   webhooks: {

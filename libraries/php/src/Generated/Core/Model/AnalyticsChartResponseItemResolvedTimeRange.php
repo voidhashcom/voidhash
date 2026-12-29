@@ -19,7 +19,7 @@ class AnalyticsChartResponseItemResolvedTimeRange
      */
     protected $start;
     /**
-     * The end of the range, as an ISO 8601 timestamp.
+     * The last moment of the range, included, as an ISO 8601 timestamp.
      *
      * @var string
      */
@@ -47,7 +47,7 @@ class AnalyticsChartResponseItemResolvedTimeRange
         return $this;
     }
     /**
-     * The end of the range, as an ISO 8601 timestamp.
+     * The last moment of the range, included, as an ISO 8601 timestamp.
      *
      * @return string
      */
@@ -56,7 +56,7 @@ class AnalyticsChartResponseItemResolvedTimeRange
         return $this->end;
     }
     /**
-     * The end of the range, as an ISO 8601 timestamp.
+     * The last moment of the range, included, as an ISO 8601 timestamp.
      *
      * @param string $end
      *

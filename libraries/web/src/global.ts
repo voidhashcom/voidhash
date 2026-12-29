@@ -81,6 +81,9 @@ const startFromScriptTag = (script: HTMLScriptElement) => {
   const consentSource = dataset.analyticsConsentSource;
   if (consentSource !== undefined && consentSource !== "sdk" && consentSource !== "app")
     return invalid("analytics-consent-source", '"sdk" or "app"');
+  const adConsentSource = dataset.adAttributionConsentSource;
+  if (adConsentSource !== undefined && adConsentSource !== "sdk" && adConsentSource !== "app")
+    return invalid("ad-attribution-consent-source", '"sdk" or "app"');
   const whilePending = dataset.analyticsWhilePending;
   if (whilePending !== undefined && whilePending !== "drop" && whilePending !== "buffer")
     return invalid("analytics-while-pending", '"drop" or "buffer"');
@@ -109,6 +112,7 @@ const startFromScriptTag = (script: HTMLScriptElement) => {
         baseUrl: dataset.baseUrl ?? options.baseUrl,
         analyticsConsent: consent ?? options.analyticsConsent,
         adAttributionConsent: adConsent ?? options.adAttributionConsent,
+        adAttributionConsentSource: adConsentSource ?? options.adAttributionConsentSource,
         analyticsConsentSource: consentSource ?? options.analyticsConsentSource,
         analyticsWhilePending: whilePending ?? options.analyticsWhilePending,
         analytics: {

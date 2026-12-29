@@ -172,6 +172,10 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
   if (analyticsConsentSource !== "sdk" && analyticsConsentSource !== "app") {
     throw new VoidhashConfigurationError('analyticsConsentSource must be "sdk" or "app".');
   }
+  const adAttributionConsentSource = options.adAttributionConsentSource ?? "sdk";
+  if (adAttributionConsentSource !== "sdk" && adAttributionConsentSource !== "app") {
+    throw new VoidhashConfigurationError('adAttributionConsentSource must be "sdk" or "app".');
+  }
   const analyticsWhilePending = options.analyticsWhilePending ?? "drop";
   if (analyticsWhilePending !== "drop" && analyticsWhilePending !== "buffer") {
     throw new VoidhashConfigurationError('analyticsWhilePending must be "drop" or "buffer".');
@@ -245,7 +249,11 @@ export const resolveVoidhashConfig = (options: VoidhashClientOptions): ResolvedV
       ...(sanitizeUrl !== undefined && { sanitizeUrl }),
     },
     analyticsConsent,
-    adAttributionConsent: options.adAttributionConsent,
+    // With the app as the source, ad attribution never follows analytics: it waits for its answer.
+    adAttributionConsent:
+      options.adAttributionConsent ??
+      (adAttributionConsentSource === "app" ? "pending" : undefined),
+    adAttributionConsentSource,
     analyticsConsentSource,
     analyticsWhilePending,
     baseUrl,
@@ -1155,7 +1163,8 @@ export const applyTcf = (
   manual?: VoidhashTraits,
 ): Effect.Effect<void, unknown, SdkServices> =>
   Effect.gen(function* () {
-    if (!(yield* SdkConfiguration).tcfConsent) return;
+    const config = yield* SdkConfiguration;
+    if (!config.tcfConsent) return;
     if (manual && !P.isBoolean(manual.$ad_data_sharing) && !P.isBoolean(manual.$ad_personalization))
       return;
     const cache = yield* CacheManager;
@@ -1164,7 +1173,11 @@ export const applyTcf = (
       if (attribution !== undefined) yield* cache.set(TCF_KEY, [attribution]);
       return;
     }
-    if (answer && attribution !== answer[0])
+    // With the app as the source, a new page waits for the platform to repeat its answer.
+    const isWaiting =
+      config.adAttributionConsentSource === "app" &&
+      (yield* AnalyticsConsentState).attribution() === "pending";
+    if (answer && (isWaiting || attribution !== answer[0]))
       yield* setAnalyticsConsentEffect(answer[0] ? "granted" : "denied", true);
     const granted = (yield* AnalyticsConsentState).current() === "granted";
     function* choice(
@@ -1189,10 +1202,10 @@ export const replayBufferedEffect = () =>
   Effect.flatMap(AnalyticsService, (service) => service.replayBuffered());
 
 /** Applies a consent change that another tab stored. */
-export const syncAnalyticsConsentEffect = (adsOnly: boolean) =>
+export const syncAnalyticsConsentEffect = (adsOnly: boolean, isAdAnswer: boolean) =>
   Effect.gen(function* syncAnalyticsConsent() {
     const analyticsService = yield* AnalyticsService;
-    if (yield* analyticsService.syncConsentFromStorage(adsOnly))
+    if (yield* analyticsService.syncConsentFromStorage(adsOnly, isAdAnswer))
       yield* recordPageEffect({ pageView: false, release: true });
   });
 

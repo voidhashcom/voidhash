@@ -13,6 +13,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	// Time zones on systems without a database of their own, such as Windows.
+	_ "time/tzdata"
 
 	"github.com/spf13/cobra"
 
@@ -83,13 +85,25 @@ func DefaultGranularity(days int) string {
 // TodayIn is the date of now in timezone, an IANA name such as
 // Europe/Prague; in UTC when the zone is empty or not known.
 func TodayIn(now time.Time, timezone string) string {
-	location := time.UTC
-	if timezone != "" {
-		if loaded, err := time.LoadLocation(timezone); err == nil {
-			location = loaded
-		}
+	return now.In(locationOf(timezone)).Format(dayLayout)
+}
+
+func locationOf(timezone string) *time.Location {
+	if loaded, err := time.LoadLocation(timezone); err == nil {
+		return loaded
 	}
-	return now.In(location).Format(dayLayout)
+	return time.UTC
+}
+
+// startOfDay is the first instant of day in location. Where clocks skip
+// midnight, that is the first instant after the skip.
+func startOfDay(day string, location *time.Location) time.Time {
+	date := parseDay(day)
+	start := time.Date(date.Year(), date.Month(), date.Day(), 0, 0, 0, 0, location)
+	if start.Format(dayLayout) < day {
+		start = start.Add(time.Hour)
+	}
+	return start
 }
 
 // spanUnits maps every spelling of a unit `--last` takes to its letter.
@@ -210,11 +224,14 @@ func (f *PeriodFlags) Period(today string) (Period, error) {
 const instantLayout = "2006-01-02T15:04:05.000Z"
 
 // Instants is a day range as the instants insights and charts take: from
-// the start of From to the end of To (UTC), but not past now.
-func Instants(period Period, now time.Time) (start, end string) {
-	last := parseDay(period.To).AddDate(0, 0, 1)
+// the start of From to the last millisecond of To in timezone (see
+// [TodayIn]), but not past now. The API counts a range's end, so ending at
+// the next midnight would add an empty day.
+func Instants(period Period, timezone string, now time.Time) (start, end string) {
+	location := locationOf(timezone)
+	last := startOfDay(AddDays(period.To, 1), location).Add(-time.Millisecond)
 	if now.Before(last) {
 		last = now
 	}
-	return period.From + "T00:00:00.000Z", last.UTC().Format(instantLayout)
+	return startOfDay(period.From, location).UTC().Format(instantLayout), last.UTC().Format(instantLayout)
 }

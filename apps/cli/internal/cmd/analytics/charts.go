@@ -142,7 +142,7 @@ voidhash analytics chart top_pages --timezone Europe/Prague --json`,
 		if err != nil {
 			return err
 		}
-		start, end := reports.Instants(period, now)
+		start, end := reports.Instants(period, zone, now)
 		query := reports.Body{
 			"chartId":   found.ID,
 			"key":       found.ID,

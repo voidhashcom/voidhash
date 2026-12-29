@@ -1,0 +1,39 @@
+Create or replace what a website sends to its Pixel. It replaces every setting, so pass them all;
+omit the token to keep it. Enabling starts with the next payment: earlier ones are never sent.
+Disabling drops what is waiting. Run 'voidhash ads website preview' first to see what the settings
+would have sent.
+
+Usage:
+  voidhash ads website set [host] [flags]
+
+Arguments:
+  host  The website's host in lower case, such as shop.example.com
+
+Flags:
+      --app <app>                The app to act on: its id, slug, organization/slug or name
+                                 (default: this directory's app, then your default app)
+      --clear-token              Remove the stored token while disabled
+      --disable                  Store the settings without sending
+      --enable                   Send the website's payments from now on
+      --event <event>            Repeat for trial_start, subscription_start (the first paid charge,
+                                 also after a trial), purchase or renewal.
+                                 subscription_start=Purchase sends it as Purchase (can be repeated)
+  -h, --help                     Show help for this command
+      --json                     Print the API objects as JSON, for scripts
+      --pixel-id <pixel-id>      Numeric id of the Meta Pixel installed on the website
+      --provider <provider>      Payment provider whose payments happen on the website: stripe, a
+                                 payment source's slug or name, or its id; repeat for each (can be
+                                 repeated)
+  -q, --quiet                    Print only ids, one per line
+      --token-file <token-file>  Meta access token file, or - for standard input
+  -y, --yes                      Make the change without asking for confirmation
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads website set shop.example.com --pixel-id 1234567890 --provider stripe --event trial_start --event subscription_start=Purchase --disable
+  voidhash ads website set shop.example.com --pixel-id 1234567890 --provider stripe --event purchase --enable --token-file - < token.txt

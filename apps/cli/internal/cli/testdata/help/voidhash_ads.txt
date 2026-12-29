@@ -22,8 +22,8 @@ Commands:
   campaign                 Create and change campaigns.
   ad-group, ad-set, adset  Create and change ad groups (Meta's ad sets).
   ad                       Create ads from image files, and change ads.
-  report                   Ads reports: performance, creatives, cohorts, keywords and Apple
-                           postbacks.
+  report                   Ads reports: performance, creatives, cohorts, keywords, Apple postbacks
+                           and measurement.
   issues                   What needs attention in your ads.
   settings                 The app's ads settings.
   measurement              What Voidhash tells Meta: the Conversions API and the install referrer
@@ -32,7 +32,9 @@ Commands:
   install                  Inspect installs and the sources credited for them.
   link                     Manage short links to your app and its store listings.
   destination              Manage app conversions sent to Meta, Google or TikTok.
+  website                  Manage the websites whose payments go to their Meta Pixel.
   mapping                  Send your own events to Meta, Google or TikTok as conversions.
+  scope                    Save the Pixels, apps and websites a measurement report compares.
 
 Flags:
   -h, --help  Show help for this command

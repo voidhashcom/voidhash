@@ -254,7 +254,7 @@ voidhash insights run new-subscriptions --product pro-monthly --json`,
 			return reports.Body{"type": "and", "filters": predicates}
 		}
 		queryFor := func(item insight, over reports.Period, key string) reports.Body {
-			start, end := reports.Instants(over, now)
+			start, end := reports.Instants(over, "UTC", now)
 			query := reports.Body{
 				"key":         key,
 				"insightId":   item.ID,

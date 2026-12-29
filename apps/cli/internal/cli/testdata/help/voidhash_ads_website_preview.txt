@@ -1,0 +1,31 @@
+See what settings would have sent over the last days, with consent and refunds as they are now.
+Nothing is sent or stored, and it needs no token.
+
+Usage:
+  voidhash ads website preview [host] [flags]
+
+Arguments:
+  host  The website's host in lower case, such as shop.example.com
+
+Flags:
+      --app <app>            The app to act on: its id, slug, organization/slug or name (default:
+                             this directory's app, then your default app)
+      --days <days>          Days of payments to try, at most 30
+      --event <event>        Repeat for trial_start, subscription_start (the first paid charge, also
+                             after a trial), purchase or renewal. subscription_start=Purchase sends
+                             it as Purchase (can be repeated)
+  -h, --help                 Show help for this command
+      --json                 Print the API objects as JSON, for scripts
+      --pixel-id <pixel-id>  Numeric id of the Meta Pixel installed on the website
+      --provider <provider>  Payment provider whose payments happen on the website: stripe, a
+                             payment source's slug or name, or its id; repeat for each (can be
+                             repeated)
+
+Global flags:
+  -d, --debug              Print each request and full error detail to standard error
+      --no-color           Print without colors (also when NO_COLOR is set)
+      --profile <profile>  Use a named config profile: its settings override the base config
+                           (default: VOIDHASH_PROFILE)
+
+Examples:
+  voidhash ads website preview shop.example.com --pixel-id 1234567890 --provider stripe --event subscription_start=Purchase --event purchase --days 28
