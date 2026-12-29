@@ -6,7 +6,7 @@ class AutomationsCreate extends \Voidhash\Generated\Core\Runtime\Client\BaseEndp
 {
     protected $projectId;
     /**
-     * Creates a draft automation. A draft can be saved with errors, which `issues` lists; nothing runs until it is activated. Fails with `permission_denied` (`automations_not_enabled`) where automations are not turned on.
+     * Creates a draft automation. A draft can be saved with errors, which `issues` lists; nothing runs until it is activated.
      * @param string $projectId The project's id, `proj_...`. A secret key works only in the project it belongs to.
      * @param \Voidhash\Generated\Core\Model\CreateAutomationBodyJsonEncoding $requestBody
      */

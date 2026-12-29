@@ -263,7 +263,6 @@ voidhash push send --cohort "Trial ending" --title "3 days left" --body "Keep Pr
 			return cli.APIError(err, map[string]string{
 				"push_notifications_not_configured": setHint,
 				"push_topic_not_found":              "'voidhash push topics' shows the app's topics.",
-				"push_notifications_not_enabled":    "Push notifications are not enabled for this organization; contact Voidhash to turn them on.",
 			})
 		}
 		id, devices := sent.Value.Id, sent.Value.DeviceCount

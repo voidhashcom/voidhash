@@ -7032,7 +7032,7 @@ export interface VoidhashSdkClient {
     | VoidhashSdkClientError<"SdkGetSdkSchema500", SdkGetSdkSchema500>
   >;
   /**
-   * Registers the device's push credential for the person `x-distinct-id` names, creating an anonymous person when there is none, and returns the device's id. Fails with `Api/ActionForbiddenError` when push notifications are not turned on for the team.
+   * Registers the device's push credential for the person `x-distinct-id` names, creating an anonymous person when there is none, and returns the device's id.
    */
   readonly sdkRegisterDevice: (options: {
     readonly params: SdkRegisterDeviceParams;

@@ -5,7 +5,7 @@ namespace Voidhash\Generated\Core\Endpoint;
 class SdkRegisterDevice extends \Voidhash\Generated\Core\Runtime\Client\BaseEndpoint implements \Voidhash\Generated\Core\Runtime\Client\Endpoint
 {
     /**
-     * Registers the device's push credential for the person `x-distinct-id` names, creating an anonymous person when there is none, and returns the device's id. Fails with `Api/ActionForbiddenError` when push notifications are not turned on for the team.
+     * Registers the device's push credential for the person `x-distinct-id` names, creating an anonymous person when there is none, and returns the device's id.
      * @param \Voidhash\Generated\Core\Model\RegisterDeviceBodyJsonEncoding $requestBody
      * @param array{
      *    "x-distinct-id": string, //The distinct id of the end user the request acts for: the anonymous `vh_anon_…` id the SDK generated, or the id the app identified them with. At most 255 characters.
