@@ -82,7 +82,6 @@ export class VoidhashProvider extends React.Component<
   private readonly ownsClient: boolean;
   // Set once the deferred destroy ran, so a later mount starts a new client.
   private destroyedOwnClient = false;
-  private pendingDestroy = Option.none<ReturnType<typeof setTimeout>>();
   private removeInitialized = () => {};
   private removeIdentityChanged = () => {};
   private isMounted = false;
@@ -133,9 +132,6 @@ export class VoidhashProvider extends React.Component<
   }
 
   override componentDidMount(): void {
-    // Strict Mode unmounts and remounts right away; the client survives that.
-    Option.map(this.pendingDestroy, clearTimeout);
-    this.pendingDestroy = Option.none();
     if (this.destroyedOwnClient) {
       const client = resolveClient(this.props);
       if (Option.isSome(client)) this.client = client.value;
@@ -172,15 +168,14 @@ export class VoidhashProvider extends React.Component<
     if (!this.ownsClient) {
       return;
     }
-    // Deferred so a remount in the same commit, as Strict Mode does, can
-    // cancel it.
-    this.pendingDestroy = Option.some(
-      setTimeout(() => {
-        this.pendingDestroy = Option.none();
-        this.destroyedOwnClient = true;
-        void this.client.destroy();
-      }, 0),
-    );
+    // Deferred so the client survives a remount in the same commit, as Strict
+    // Mode does. A microtask rather than a timer, so a start that is waiting
+    // cannot finish first and record the page the app is leaving for.
+    queueMicrotask(() => {
+      if (this.isMounted) return;
+      this.destroyedOwnClient = true;
+      void this.client.destroy();
+    });
   }
 
   private currentContextValue() {
