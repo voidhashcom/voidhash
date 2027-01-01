@@ -1,5 +1,11 @@
 # voidhash-cli
 
+## 0.8.1
+
+### Patch Changes
+
+- Refresh Claude Code and Codex models on connected computers without restarting. Include every page of the Codex model list and keep the last complete list when a refresh fails.
+
 ## 0.8.0
 
 ### Minor Changes

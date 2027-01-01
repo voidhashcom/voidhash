@@ -1,5 +1,11 @@
 # @voidhash/go
 
+## 0.7.1
+
+### Patch Changes
+
+- Send events to `https://api.voidhash.com` by default so capture works without an ingest URL override. Custom ingest URLs still take precedence.
+
 ## 0.7.0
 
 ### Minor Changes

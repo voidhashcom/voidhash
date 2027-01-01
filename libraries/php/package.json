@@ -1,6 +1,6 @@
 {
   "name": "@voidhash/php",
-  "version": "0.7.0",
+  "version": "0.7.1",
   "description": "The PHP library for the Voidhash API, released to Packagist as voidhash/voidhash-php.",
   "license": "MIT",
   "repository": {

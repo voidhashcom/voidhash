@@ -11,7 +11,7 @@ description = "Nimbus — the Voidhash Rust SDK reference backend"
 
 [dependencies]
 # In your own project use the published crate instead:
-#   voidhash = { version = "0.7.0", features = ["axum"] }
+#   voidhash = { version = "0.7.1", features = ["axum"] }
 # The `axum` feature mounts the payment source provider endpoint as a route.
 voidhash = { path = "../../libraries/rust", features = ["axum"] }
 

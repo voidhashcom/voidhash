@@ -553,7 +553,7 @@ your own project use the published crate:
 
 ```toml
 [dependencies]
-voidhash = { version = "0.7.0", features = ["axum"] }
+voidhash = { version = "0.7.1", features = ["axum"] }
 ```
 
 The SDK's `build.rs` runs [progenitor](https://github.com/oxidecomputer/progenitor)
