@@ -33,8 +33,10 @@ optional.
 
 The presenter shows only flows that Voidhash signed for your project, the page and the
 person, and declines every other response. Web flows can show screens, open links and record events
-and attributes. A flow that sells is shown with its prices and purchases as unavailable:
-nothing is charged, and the rest of the flow works.
+and attributes. Without a merchant or a valid price, purchase controls are unavailable and
+the rest of the flow works. To sell, pass a `merchant` with `quote`, `beginCheckout`,
+`lookupAttempt` and `restoreAccess` to `createFlowPresenter`. See
+[Connect checkout](https://voidhash.com/docs/sdks/web/flows#cancellation-and-checkout).
 
 Use the same publishable key and API origin as your initialized client. If the
 client uses a custom origin, pass that origin as `baseUrl` here too. A mismatch
@@ -67,12 +69,13 @@ const flows = createFlowPresenter(voidhash, {
   linkOrigins: ["https://example.com"],
 });
 
-const { outcome, output, productId } = await flows.present("onboarding");
+const { outcome, output, productId, wasShown } = await flows.present("onboarding");
 ```
 
 `outcome` is `"purchased"` or `"restored"` when that ended the flow, `"dismissed"` when it was
 closed, and otherwise the result the flow finished with. `output` holds the flow’s outputs by name,
-also after a purchase or a close; an answer nobody gave is left out. `"unavailable"` and `"notAssigned"` mean nothing was shown.
+also after a purchase or a close. An answer nobody gave is left out. Check `wasShown` before
+showing a fallback for `"unavailable"`. An unassigned location returns `"notAssigned"`.
 
 The SDK saves a flow’s answers in the browser for each person and flow, for 90 days after the last
 change. Presenting the flow again starts on the first screen with those answers and the inputs you

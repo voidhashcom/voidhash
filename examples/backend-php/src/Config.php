@@ -41,7 +41,7 @@ final class Config
         }
         if (!str_starts_with($secretKey, 'vh_sk_')) {
             throw new ConfigurationException(
-                'VOIDHASH_SECRET_KEY does not look like a secret key (expected a vh_sk_… value from Project settings → API keys).',
+                'VOIDHASH_SECRET_KEY does not look like a secret key (expected a vh_sk_… value from Settings → API keys).',
             );
         }
 

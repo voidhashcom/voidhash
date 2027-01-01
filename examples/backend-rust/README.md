@@ -30,7 +30,7 @@ example, not a database tutorial.
   - a **secret key** (`vh_sk_…`) from Settings → API keys; staging uses
     a test secret key (`vh_sk_test_…`).
 
-The secret key grants full app access — including analytics capture. Keep
+Include Events Write on the secret key for analytics capture. Keep
 it on the server; the apps use a publishable key instead.
 
 ## Configure
@@ -40,18 +40,18 @@ cp .env.example .env
 $EDITOR .env
 ```
 
-| Variable                       | Required                      | Default                       |
-| ------------------------------ | ----------------------------- | ----------------------------- |
-| `VOIDHASH_SECRET_KEY`          | yes                           | —                             |
-| `VOIDHASH_WEBHOOK_SECRET`      | for `/webhooks/voidhash`      | —                             |
-| `ACME_PAY_SIGNING_SECRET`      | for `/voidhash/provider/acme` | —                             |
-| `ACME_PAY_PAYMENT_PROVIDER_ID` | for `/webhooks/acme-pay`      | —                             |
-| `VOIDHASH_BASE_URL`            | no                            | `https://api.voidhash.com`    |
-| `VOIDHASH_INGEST_URL`          | no                            | `https://ingest.voidhash.com` |
-| `PORT`                         | no                            | `8080`                        |
+| Variable                       | Required                      | Default                    |
+| ------------------------------ | ----------------------------- | -------------------------- |
+| `VOIDHASH_SECRET_KEY`          | yes                           | —                          |
+| `VOIDHASH_WEBHOOK_SECRET`      | for `/webhooks/voidhash`      | —                          |
+| `ACME_PAY_SIGNING_SECRET`      | for `/voidhash/provider/acme` | —                          |
+| `ACME_PAY_PAYMENT_PROVIDER_ID` | for `/webhooks/acme-pay`      | —                          |
+| `VOIDHASH_BASE_URL`            | no                            | `https://api.voidhash.com` |
+| `VOIDHASH_INGEST_URL`          | no                            | `https://api.voidhash.com` |
+| `PORT`                         | no                            | `8080`                     |
 
 `VOIDHASH_BASE_URL` is the management API root — the SDK appends `/api/v1/…`
-itself. Analytics ingestion is a separate origin with its own variable.
+itself. Set `VOIDHASH_INGEST_URL` separately to override the event capture origin.
 
 Starting without `VOIDHASH_SECRET_KEY` exits `1` with an explanation rather
 than failing on the first request:
@@ -506,8 +506,8 @@ id from the caller's access token and never from user-controlled input.
 [`src/analytics.rs`](src/analytics.rs) wraps the SDK. Both calls authenticate
 with the app's secret key — capture needs no second credential:
 
-- `client.event_capture().capture()` posts to ingest, which lives on its own
-  origin (`VOIDHASH_INGEST_URL`) and reads the secret key from `x-secret-key`.
+- `client.event_capture().capture()` posts to `VOIDHASH_INGEST_URL` and sends
+  the secret key in `x-secret-key`.
   Management calls send the same key as an `Authorization: Bearer` header.
 - `client.persons().set_attributes()` is a server-to-server write. Traits
   describe the person and persist, so `plan` and `notes_created` go there
@@ -553,7 +553,7 @@ your own project use the published crate:
 
 ```toml
 [dependencies]
-voidhash = "0.1"
+voidhash = { version = "0.7.0", features = ["axum"] }
 ```
 
 The SDK's `build.rs` runs [progenitor](https://github.com/oxidecomputer/progenitor)

@@ -1,5 +1,5 @@
 const DEFAULT_PORT = 8080;
-const DEFAULT_INGEST_URL = "https://ingest.voidhash.com";
+const DEFAULT_INGEST_URL = "https://api.voidhash.com";
 const DEFAULT_PAYMENT_SOURCE = "nimbus-pay";
 
 /** Everything the service reads from the environment, already validated. */
@@ -50,7 +50,7 @@ const readPort = (value: string | undefined): number => {
 const MISSING_SECRET_KEY = [
   "VOIDHASH_SECRET_KEY is not set.",
   "",
-  "Create one in Studio under Project settings → API keys, then either export it:",
+  "Create one in Studio under Settings → API keys, then either export it:",
   "",
   "  export VOIDHASH_SECRET_KEY=vh_sk_...",
   "",

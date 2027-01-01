@@ -32,7 +32,7 @@ export type Analytics = {
  *
  * Two surfaces, one credential — the project secret key:
  *
- * - `eventCapture.capture` posts to event ingest, on its own origin, and
+ * - `eventCapture.capture` posts events and
  *   authorizes with the secret key in the `x-secret-key` header.
  * - `persons.create` / `persons.update` are server-to-server
  *   writes on the REST API. Traits describe the person and persist, so facts

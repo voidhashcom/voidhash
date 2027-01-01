@@ -49,17 +49,17 @@ staging.
 cp .env.example .env
 ```
 
-| Variable                     | Required                 | Default                       |
-| ---------------------------- | ------------------------ | ----------------------------- |
-| `VOIDHASH_SECRET_KEY`        | yes                      | —                             |
-| `VOIDHASH_WEBHOOK_SECRET`    | for `/webhooks/voidhash` | —                             |
-| `VOIDHASH_BASE_URL`          | no                       | `https://api.voidhash.com`    |
-| `VOIDHASH_INGEST_URL`        | no                       | `https://ingest.voidhash.com` |
-| `PORT`                       | no                       | `8080`                        |
-| `VOIDHASH_PAYMENT_SOURCE`    | no                       | `nimbus-billing`              |
-| `VOIDHASH_PAYMENT_SOURCE_ID` | for `/webhooks/billing`  | —                             |
-| `VOIDHASH_PROVIDER_SECRET`   | for `/voidhash/provider` | —                             |
-| `BILLING_WEBHOOK_SECRET`     | for `/webhooks/billing`  | —                             |
+| Variable                     | Required                 | Default                    |
+| ---------------------------- | ------------------------ | -------------------------- |
+| `VOIDHASH_SECRET_KEY`        | yes                      | —                          |
+| `VOIDHASH_WEBHOOK_SECRET`    | for `/webhooks/voidhash` | —                          |
+| `VOIDHASH_BASE_URL`          | no                       | `https://api.voidhash.com` |
+| `VOIDHASH_INGEST_URL`        | no                       | `https://api.voidhash.com` |
+| `PORT`                       | no                       | `8080`                     |
+| `VOIDHASH_PAYMENT_SOURCE`    | no                       | `nimbus-billing`           |
+| `VOIDHASH_PAYMENT_SOURCE_ID` | for `/webhooks/billing`  | —                          |
+| `VOIDHASH_PROVIDER_SECRET`   | for `/voidhash/provider` | —                          |
+| `BILLING_WEBHOOK_SECRET`     | for `/webhooks/billing`  | —                          |
 
 The server refuses to start without `VOIDHASH_SECRET_KEY` and tells you where
 to find one. That one key covers everything, analytics capture included, and

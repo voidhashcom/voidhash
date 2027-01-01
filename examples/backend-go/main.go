@@ -60,7 +60,7 @@ func loadConfig() (config, error) {
 	}
 	if cfg.SecretKey == "" {
 		return config{}, errors.New(
-			"VOIDHASH_SECRET_KEY is required: copy the vh_sk_… key from Studio → Project settings → API keys",
+			"VOIDHASH_SECRET_KEY is required: copy the vh_sk_… key from Studio → Settings → API keys",
 		)
 	}
 	if !strings.HasPrefix(cfg.SecretKey, "vh_sk_") {

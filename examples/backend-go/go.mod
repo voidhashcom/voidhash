@@ -2,6 +2,8 @@ module github.com/voidhashcom/voidhash/examples/backend-go
 
 go 1.22
 
+toolchain go1.26.7
+
 require github.com/voidhashcom/voidhash/libraries/go v0.0.0
 
 require (

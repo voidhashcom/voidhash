@@ -4,8 +4,8 @@
 //! sends it as `x-secret-key` and management calls as a bearer token — so no
 //! publishable key is involved:
 //!
-//! - [`Analytics::capture`] posts to event ingest, which lives on its own
-//!   origin (`VOIDHASH_INGEST_URL`).
+//! - [`Analytics::capture`] posts to the event capture endpoint. Set
+//!   `VOIDHASH_INGEST_URL` to override its origin.
 //! - [`Analytics::set_attributes`] is a server-to-server write. Traits
 //!   describe the person and persist, so facts like the current plan go here
 //!   rather than being repeated on every event.

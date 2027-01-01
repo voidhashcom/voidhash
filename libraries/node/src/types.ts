@@ -16,7 +16,7 @@ export type VoidhashNodeClientOptions = {
    */
   publishableKey?: string;
   baseUrl?: string;
-  /** Overrides the event ingest origin. Defaults to `https://ingest.voidhash.com`. */
+  /** Overrides the event ingest origin. Defaults to `https://api.voidhash.com`. */
   ingestUrl?: string;
   headers?: Record<string, string>;
 };

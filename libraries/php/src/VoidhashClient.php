@@ -44,7 +44,7 @@ use Voidhash\Resources\WebhooksResource;
 final class VoidhashClient
 {
     public const DEFAULT_BASE_URL = 'https://api.voidhash.com';
-    public const DEFAULT_INGEST_URL = 'https://ingest.voidhash.com';
+    public const DEFAULT_INGEST_URL = self::DEFAULT_BASE_URL;
 
     /** The headers that carry the secret key: management calls, then event capture. */
     private const CREDENTIAL_HEADERS = ['authorization', 'x-secret-key'];
@@ -114,7 +114,7 @@ final class VoidhashClient
         $coreHttp = new ApiTransport($innerHttpClient, $baseUrl, array_merge($headers, ['Authorization' => 'Bearer ' . $secretKey]));
         $core = new CoreGeneratedClient($coreHttp, $factories, SerializerFactory::core(), $factories);
 
-        // Ingest lives on its own origin and keeps its own credential header.
+        // Event capture uses its own credential header even when both origins match.
         $ingestHttp = new ApiTransport($innerHttpClient, $ingestUrl, array_merge($headers, ['x-secret-key' => $secretKey]));
         $eventCapture = new EventCaptureGeneratedClient($ingestHttp, $factories, SerializerFactory::eventCapture(), $factories);
 

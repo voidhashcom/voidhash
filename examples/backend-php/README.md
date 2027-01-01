@@ -45,18 +45,18 @@ cp .env.example .env
 $EDITOR .env
 ```
 
-| Variable                     | Required                      | Default                       |
-| ---------------------------- | ----------------------------- | ----------------------------- |
-| `VOIDHASH_SECRET_KEY`        | yes                           | —                             |
-| `VOIDHASH_PROJECT_ID`        | no                            | the secret key's app          |
-| `VOIDHASH_WEBHOOK_SECRET`    | for `POST /webhooks/voidhash` | —                             |
-| `VOIDHASH_PROVIDER_SECRET`   | for `POST /voidhash/provider` | —                             |
-| `VOIDHASH_PAYMENT_SOURCE`    | no                            | `fakepay`                     |
-| `VOIDHASH_PAYMENT_SOURCE_ID` | for `POST /billing/webhook`   | —                             |
-| `VOIDHASH_BASE_URL`          | no                            | `https://api.voidhash.com`    |
-| `VOIDHASH_INGEST_URL`        | no                            | `https://ingest.voidhash.com` |
-| `PORT`                       | no                            | `8080`                        |
-| `NIMBUS_STATE_DIR`           | no                            | `<tmp>/nimbus-backend-php`    |
+| Variable                     | Required                      | Default                    |
+| ---------------------------- | ----------------------------- | -------------------------- |
+| `VOIDHASH_SECRET_KEY`        | yes                           | —                          |
+| `VOIDHASH_PROJECT_ID`        | no                            | the secret key's app       |
+| `VOIDHASH_WEBHOOK_SECRET`    | for `POST /webhooks/voidhash` | —                          |
+| `VOIDHASH_PROVIDER_SECRET`   | for `POST /voidhash/provider` | —                          |
+| `VOIDHASH_PAYMENT_SOURCE`    | no                            | `fakepay`                  |
+| `VOIDHASH_PAYMENT_SOURCE_ID` | for `POST /billing/webhook`   | —                          |
+| `VOIDHASH_BASE_URL`          | no                            | `https://api.voidhash.com` |
+| `VOIDHASH_INGEST_URL`        | no                            | `https://api.voidhash.com` |
+| `PORT`                       | no                            | `8080`                     |
+| `NIMBUS_STATE_DIR`           | no                            | `<tmp>/nimbus-backend-php` |
 
 The service refuses to start without `VOIDHASH_SECRET_KEY` and says so on
 stderr rather than failing on the first request that needs it. Everything else

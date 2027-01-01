@@ -29,7 +29,7 @@ const (
 	// DefaultBaseURL is the production management API base URL.
 	DefaultBaseURL = "https://api.voidhash.com"
 	// DefaultIngestURL is the production event ingestion base URL.
-	DefaultIngestURL = "https://ingest.voidhash.com"
+	DefaultIngestURL = DefaultBaseURL
 )
 
 // The management API reads the secret key as a bearer token; event capture

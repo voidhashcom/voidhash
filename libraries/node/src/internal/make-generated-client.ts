@@ -38,7 +38,7 @@ export type GeneratedVoidhashNodeClients = {
 
 export const DEFAULT_BASE_URL = "https://api.voidhash.com";
 
-export const DEFAULT_INGEST_URL = "https://ingest.voidhash.com";
+export const DEFAULT_INGEST_URL = DEFAULT_BASE_URL;
 
 /** The management API authenticates with `Authorization: Bearer <secret key>`. */
 const AUTHORIZATION_HEADER = "authorization";

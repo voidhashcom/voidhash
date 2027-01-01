@@ -53,21 +53,20 @@ requirement the default instead of something you have to opt out of.
 cp .env.example .env
 ```
 
-| Variable                   | Required               | Default                       | Notes                                          |
-| -------------------------- | ---------------------- | ----------------------------- | ---------------------------------------------- |
-| `VOIDHASH_SECRET_KEY`      | yes                    | —                             | `vh_sk_…`. Full app access; server only.       |
-| `VOIDHASH_WEBHOOK_SECRET`  | for the webhook route  | —                             | `whsec_…`. Without it the route answers `503`. |
-| `VOIDHASH_PROVIDER_SECRET` | for the provider route | —                             | `vhps_…`. Without it the route answers `503`.  |
-| `VOIDHASH_PAYMENT_SOURCE`  | no                     | `nimbus-pay`                  | Slug of the payment source.                    |
-| `PUBLIC_URL`               | no                     | `http://localhost:$PORT`      | Base of the fake checkout page's URL.          |
-| `VOIDHASH_BASE_URL`        | no                     | `https://api.voidhash.com`    |                                                |
-| `VOIDHASH_INGEST_URL`      | no                     | `https://ingest.voidhash.com` | Analytics ingest lives on its own host.        |
-| `PORT`                     | no                     | `8080`                        |                                                |
+| Variable                   | Required               | Default                    | Notes                                                     |
+| -------------------------- | ---------------------- | -------------------------- | --------------------------------------------------------- |
+| `VOIDHASH_SECRET_KEY`      | yes                    | —                          | `vh_sk_…`. Server only. Include Events Write for capture. |
+| `VOIDHASH_WEBHOOK_SECRET`  | for the webhook route  | —                          | `whsec_…`. Without it the route answers `503`.            |
+| `VOIDHASH_PROVIDER_SECRET` | for the provider route | —                          | `vhps_…`. Without it the route answers `503`.             |
+| `VOIDHASH_PAYMENT_SOURCE`  | no                     | `nimbus-pay`               | Slug of the payment source.                               |
+| `PUBLIC_URL`               | no                     | `http://localhost:$PORT`   | Base of the fake checkout page's URL.                     |
+| `VOIDHASH_BASE_URL`        | no                     | `https://api.voidhash.com` |                                                           |
+| `VOIDHASH_INGEST_URL`      | no                     | `https://api.voidhash.com` | Override the event capture origin.                        |
+| `PORT`                     | no                     | `8080`                     |                                                           |
 
 > **One credential.** The secret key covers everything this service does,
 > analytics included: the REST API receives it as a bearer token, and
-> `voidhash.eventCapture.capture` posts to ingest — its own host, hence
-> `VOIDHASH_INGEST_URL` — with the same key in its `x-secret-key` header. No
+> `voidhash.eventCapture.capture` sends events with the same key in its `x-secret-key` header. No
 > publishable key on a backend, and no project id: the SDK reads the key's
 > app on its first call.
 

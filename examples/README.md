@@ -70,33 +70,24 @@ service also shows the three things that are easy to get wrong in production:
 
 ### Configuration
 
-| Variable                   | Required                 | Default                       |
-| -------------------------- | ------------------------ | ----------------------------- |
-| `VOIDHASH_SECRET_KEY`      | yes                      | —                             |
-| `VOIDHASH_WEBHOOK_SECRET`  | for `/webhooks/voidhash` | —                             |
-| `VOIDHASH_BASE_URL`        | no                       | `https://api.voidhash.com`    |
-| `PORT`                     | no                       | `8080`                        |
-| `VOIDHASH_PUBLISHABLE_KEY` | for analytics capture    | —                             |
-| `VOIDHASH_INGEST_URL`      | no                       | `https://ingest.voidhash.com` |
+| Variable                  | Required                 | Default                    |
+| ------------------------- | ------------------------ | -------------------------- |
+| `VOIDHASH_SECRET_KEY`     | yes                      | —                          |
+| `VOIDHASH_WEBHOOK_SECRET` | for `/webhooks/voidhash` | —                          |
+| `VOIDHASH_BASE_URL`       | no                       | `https://api.voidhash.com` |
+| `PORT`                    | no                       | `8080`                     |
+| `VOIDHASH_INGEST_URL`     | no                       | `https://api.voidhash.com` |
 
-Leave the last two unset and the service still runs: capture no-ops after one
-warning at boot, and every other route behaves normally.
+### Server-side analytics
 
-### A note on server-side analytics
+The backends use the same secret key for management requests and event capture.
+The SDK sends it as a bearer token for management and in the `x-secret-key` header
+for capture. Keep that key on your server. To use another deployment, set both
+`VOIDHASH_BASE_URL` and `VOIDHASH_INGEST_URL`.
 
-The four backends capture events through their SDK's `capture` helper. Each
-keeps one small analytics module, but only to hold the example's own policy —
-capture is best-effort on write paths and strict on `POST /v1/events` — not to
-build the request.
-
-Two credentials are in play, which is worth knowing before you copy any of it:
-
-- **Capture** posts to ingest, which authenticates on the **publishable** key
-  carried as `token` in the body, and lives on its own origin. That is why
-  capture needs two variables the rest of the service does not.
-- **Person attributes** are a server-to-server write on the **secret** key.
-  Traits describe the person and persist, so `plan` and `notes_created` are
-  written there rather than repeated on every event's properties.
+The examples record events on a best-effort basis when handling writes.
+The dedicated `POST /v1/events` route reports capture failures to the caller.
+Traits such as `plan` and `notes_created` persist as person attributes.
 
 ## What the apps do
 
@@ -115,10 +106,12 @@ purchase on a simulator with no App Store Connect or Play Console setup.
 
 ## Getting a key
 
-Create a project in [Studio](https://voidhash.com), then take the
-**publishable keys** for the apps — the test key (`vh_pk_test_…`) in debug
-builds, which development mode requires, and the production key (`vh_pk_…`)
-in release builds — and a **secret key** (`vh_sk_…`,
-Project settings → API keys) for the backends. The secret key grants full
-project access — keep it on your server. A staging backend uses a test secret
-key (`vh_sk_test_…`), so its test purchases stay out of production.
+Create an app in [Studio](https://voidhash.com) and open **Settings → API keys**.
+Use the test publishable key (`vh_pk_test_…`) for development mode and the
+production publishable key (`vh_pk_…`) for release builds.
+
+Create a [restricted secret key](https://voidhash.com/docs/concepts/api-keys#secret-keys)
+for each backend environment. Grant the permissions for the operations you use,
+including Events Write for analytics. Keep it on your server. Pair test builds
+with a test secret key (`vh_sk_test_…`) and production builds with a production
+secret key (`vh_sk_…`).

@@ -41,7 +41,7 @@ impl Config {
     fn from_env() -> Result<Self, String> {
         let secret_key = non_empty("VOIDHASH_SECRET_KEY").ok_or_else(|| {
             "VOIDHASH_SECRET_KEY is not set.\n\
-             Create one in Studio under Project settings -> API keys (it starts with \"vh_sk_\") \
+             Create one in Studio under Settings -> API keys (it starts with \"vh_sk_\") \
              and export it before starting the server:\n\
              \n    export VOIDHASH_SECRET_KEY=vh_sk_...\n"
                 .to_string()
@@ -112,8 +112,8 @@ async fn serve(config: Config) -> Result<(), Box<dyn std::error::Error>> {
         .secret_key(config.secret_key)
         .ingest_url(config.ingest_url.clone());
     if let Some(base_url) = &config.base_url {
-        // Only the management API moves with this; analytics ingestion is a
-        // separate origin, configured through `VOIDHASH_INGEST_URL`.
+        // Only the management API moves with this; set the event capture
+        // origin separately through `VOIDHASH_INGEST_URL`.
         builder = builder.base_url(base_url.clone());
     }
     let client = Arc::new(builder.build()?);

@@ -8,7 +8,7 @@ use crate::generated::types;
 /// The production management API base URL.
 pub const DEFAULT_BASE_URL: &str = "https://api.voidhash.com";
 /// The production event ingestion base URL.
-pub const DEFAULT_INGEST_URL: &str = "https://ingest.voidhash.com";
+pub const DEFAULT_INGEST_URL: &str = DEFAULT_BASE_URL;
 /// Event capture authenticates on the secret key in this header; the
 /// management API takes it as the `Authorization` bearer credential.
 const SECRET_KEY_HEADER: &str = "x-secret-key";

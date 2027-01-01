@@ -41,14 +41,14 @@ const voidhash = createVoidhashSdk({
 });
 ```
 
-| Option           | Type                     | Default                       | Notes                                                                                              |
-| ---------------- | ------------------------ | ----------------------------- | -------------------------------------------------------------------------------------------------- |
-| `secretKey`      | `string`                 | —                             | Required. Sent as `Authorization: Bearer <secretKey>`.                                             |
-| `projectId`      | `string`                 | the key's app                 | Optional. The app every project-scoped call acts on; see [Project](#project).                      |
-| `baseUrl`        | `string`                 | `https://api.voidhash.com`    | Must be `http:` or `https:`.                                                                       |
-| `ingestUrl`      | `string`                 | `https://ingest.voidhash.com` | Analytics ingestion base URL. Must be `http:` or `https:`.                                         |
-| `publishableKey` | `string`                 | —                             | Optional. Sent as the body `token` on capture, matching the client SDKs. Capture works without it. |
-| `headers`        | `Record<string, string>` | `{}`                          | Extra headers on every request.                                                                    |
+| Option           | Type                     | Default                    | Notes                                                                                              |
+| ---------------- | ------------------------ | -------------------------- | -------------------------------------------------------------------------------------------------- |
+| `secretKey`      | `string`                 | —                          | Required. Sent as `Authorization: Bearer <secretKey>`.                                             |
+| `projectId`      | `string`                 | the key's app              | Optional. The app every project-scoped call acts on; see [Project](#project).                      |
+| `baseUrl`        | `string`                 | `https://api.voidhash.com` | Must be `http:` or `https:`.                                                                       |
+| `ingestUrl`      | `string`                 | `https://api.voidhash.com` | Analytics ingestion base URL. Must be `http:` or `https:`.                                         |
+| `publishableKey` | `string`                 | —                          | Optional. Sent as the body `token` on capture, matching the client SDKs. Capture works without it. |
+| `headers`        | `Record<string, string>` | `{}`                       | Extra headers on every request.                                                                    |
 
 `createVoidhashSdk` validates eagerly and throws
 `VoidhashNodeConfigurationError` on a blank `secretKey` or `projectId`, an
@@ -302,7 +302,10 @@ Show `redeemUrl` as a button on your success page, or email it. See
 
 ## Capture analytics events
 
-`eventCapture` posts events to the ingestion API (`ingestUrl`, not `baseUrl`).
+`eventCapture` sends events to `https://api.voidhash.com` by default, just like
+management requests. Set `ingestUrl` to send events elsewhere. Changing
+`baseUrl` alone only affects management requests.
+
 It authenticates with the same secret key — sent as `x-secret-key` — so a
 backend needs no publishable key. Set `publishableKey` on the client and it is
 sent as the body `token` as well, the way the browser and mobile SDKs authorize:
