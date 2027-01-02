@@ -34,7 +34,7 @@ let package = Package(
 // Each release pins its prebuilt renderer here. Voidhash includes the renderer, and the
 // separate product stays available for apps importing its view types directly.
 let voidhashUICore: (url: String, checksum: String)? = (
-    url: "https://github.com/voidhashcom/voidhash/releases/download/0.8.0/VoidhashUICore.xcframework.zip",
+    url: "https://github.com/voidhashcom/voidhash/releases/download/0.8.1/VoidhashUICore.xcframework.zip",
     checksum: "ee89f02c72e2bef63d1ef483595153b805ad32a1cb6f21e38fea192328d24162"
 )
 

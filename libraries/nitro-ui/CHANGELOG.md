@@ -1,5 +1,13 @@
 # @voidhash/nitro-ui
 
+## 0.8.1
+
+### Patch Changes
+
+- Supports NitroUI 0.4 to 0.8 as well as 0.2.1 and 0.3: the `nitro-ui-core` and `nitro-ui-navigation` peer dependencies now accept 0.2.1 through 0.8.x, so an app `create-nitro-ui` creates today installs the SDK without a peer dependency conflict. Your app's code and the SDK's setup stay the same.
+
+  With NitroUI 0.7 or later, an iOS app can pass incoming links to `handleDeepLink()` from JavaScript, without a native module. The README shows how.
+
 ## 0.8.0
 
 ### Minor Changes
