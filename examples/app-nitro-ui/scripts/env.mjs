@@ -1,7 +1,8 @@
 // Writes src/env.gen.ts, the module the app reads its Voidhash configuration from.
 //
-// NitroUI's bundler inlines no environment variables, so the package scripts run this before
-// they prepare, start or build the app. Bun reads `.env` into the environment of every script it
+// NitroUI's bundler inlines only variables named `NITRO_PUBLIC_…`. This example keeps the names
+// every Voidhash example uses, so the package scripts run this before they prepare, start or
+// build the app. Bun reads `.env` into the environment of every script it
 // runs; only the variables named here are written, so nothing else in the environment can end up
 // in the bundle. Run it again (any of the package scripts does) after editing `.env`.
 import { readFileSync, writeFileSync } from "node:fs";

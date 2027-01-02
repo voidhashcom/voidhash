@@ -9,8 +9,8 @@ apart from installation. Full documentation: <https://voidhash.com/docs>.
 
 ## NitroUI support is in alpha
 
-NitroUI itself is in alpha, and so is this package. This release supports **NitroUI 0.2.1 and
-0.3.0** and their Nitro (`nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8`). A NitroUI app
+NitroUI itself is in alpha, and so is this package. This release supports **NitroUI 0.2.1 to
+0.8.x** and their Nitro (`nitro-core` `1.0.0-alpha.nightly.137.gd4793c40b8b8`). A NitroUI app
 builds every native module against the Nitro it uses, so the app and this package must resolve the
 same `nitro-core` version; NitroUI refuses to prepare the app otherwise. Update this package when you
 update NitroUI.
@@ -87,7 +87,7 @@ function Home() {
 
 ## Track screens
 
-In an app that navigates with `nitro-ui-navigation` (0.2.1 or later, up to 0.3.x), pass the
+In an app that navigates with `nitro-ui-navigation`, pass the
 handlers from `useScreenTracking` to its `NavigationContainer`, in a component rendered inside the
 provider. Each screen the user lands on, also through the native back button, back gesture or tab
 bar, is recorded as a `$screen` event, as the React Native SDK's React Navigation tracking does.
@@ -197,15 +197,37 @@ with reason `consent`. An `organic` answer means the SDK found no paid source.
 Android observes incoming activity intents by default. Set `automaticDeepLinks: false`
 when your own handler calls `await client.handleDeepLink(url)`.
 
-On iOS, NitroUI's `Linking` only opens outgoing URLs. In your app's scene delegate
-or SwiftUI `onOpenURL`, forward the incoming URL string to your JavaScript router.
-Pass it to the client after initialization, including the URL that launched the app.
+On iOS, pass each link to the client once it is ready, including the one that launched the app.
+NitroUI 0.7 and later give JavaScript the links of a window:
 
-```ts
-async function onIncomingURL(url: string) {
-  await voidhash.client.handleDeepLink(url);
+```tsx
+import { Platform } from "nitro-ui-core";
+import { useWindowScene } from "nitro-ui-renderer";
+
+// Directly inside <voidhash.Provider>, for the life of the app.
+function IncomingLinks() {
+  const scene = useWindowScene();
+  const { status } = voidhash.useVoidhash();
+  const [waiting, setWaiting] = useState(() => scene.initialURLs);
+
+  useEffect(() => {
+    const subscription = scene.addOnOpenURLListener((url) => setWaiting((urls) => [...urls, url]));
+    return () => subscription.remove();
+  }, [scene]);
+
+  useEffect(() => {
+    if (status !== "ready" || waiting.length === 0) return;
+    // On Android, the SDK has read them already.
+    if (Platform.OS === "ios") waiting.forEach((url) => voidhash.client.handleDeepLink(url));
+    setWaiting((urls) => urls.slice(waiting.length));
+  }, [status, waiting]);
+
+  return null;
 }
 ```
+
+Before NitroUI 0.7, collect the links in your app's scene delegate and send them to JavaScript
+through a native module of your own.
 
 `client.onDeepLink(link => openRoute(link.path, link.data))` returns an unsubscribe
 function. The first listener also receives earlier routes, including a link tapped

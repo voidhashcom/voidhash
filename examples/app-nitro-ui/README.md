@@ -28,7 +28,7 @@ names.
 ## Prerequisites
 
 - [Bun](https://bun.sh) and the build tools of
-  [NitroUI 0.3.0](https://nitro-ui.com/docs/installation): Xcode with an iOS Simulator for iOS;
+  [NitroUI 0.8.0](https://nitro-ui.com/docs/installation): Xcode with an iOS Simulator for iOS;
   JDK 17, the Android SDK, NDK and CMake NitroUI names for Android, with `ANDROID_HOME` set and
   `platform-tools` on `PATH`.
 - A Voidhash app. Create one in [Studio](https://voidhash.com), then copy its **publishable
@@ -50,9 +50,9 @@ cp .env.example .env
 | `VOIDHASH_BASE_URL`             | no          | Point the SDK at a local or staging API.                                                                          |
 | `VOIDHASH_DEBUG`                | no          | `true` passes `debug: true`: SDK warnings in logcat under the tag `Voidhash` on Android. Requests are not logged. |
 
-NitroUI's bundler does not inline environment variables, so the package scripts run
-[`scripts/env.mjs`](./scripts/env.mjs) first: it writes the variables above, and nothing else, into
-`src/env.gen.ts`, which is git-ignored and which [`src/lib/voidhash.ts`](./src/lib/voidhash.ts)
+NitroUI's bundler inlines only variables named `NITRO_PUBLIC_…`. Nimbus keeps the names every
+Voidhash example uses, so the package scripts run [`scripts/env.mjs`](./scripts/env.mjs) first: it
+writes the variables above, and nothing else, into `src/env.gen.ts`, which is git-ignored and which [`src/lib/voidhash.ts`](./src/lib/voidhash.ts)
 imports. Bun reads `.env` for every script it runs. After editing `.env`, restart `bun run start` (or
 run any of the scripts) so the module is written again. Until the key for the build type is set, the
 app builds and runs but shows a setup card instead of the tabs: the client is created with
@@ -96,7 +96,7 @@ bun run start                              # the dev server debug builds load Ja
 
 `bun run typecheck` checks the TypeScript. `bun run ios --release` and `bun run android --release`
 build release builds, which use the production key and the real stores; on Android, R8 shrinks the
-release build's code and resources, as in every app `create-nitro-ui` 0.3.0 creates. You can also open
+release build's code and resources, as in every app `create-nitro-ui` 0.8.0 creates. You can also open
 `ios/NitroUI.xcodeproj` in Xcode or `android/` in Android Studio; run `bun run nitro-ui prepare`
 first when you build from there.
 
@@ -232,7 +232,7 @@ that does nothing.
 - Touch is a gesture recognizer on a native view. [`src/components/pressable.tsx`](./src/components/pressable.tsx)
   uses a tap, which fails as soon as the finger moves, so a scroll that starts on a plan scrolls
   instead of buying it.
-- NitroUI 0.3.0 has no accessibility props: text is read by screen readers, but Nimbus's buttons are
+- NitroUI 0.8.0 has no accessibility props: text is read by screen readers, but Nimbus's buttons are
   not announced as buttons. Its `TextInput` has no keyboard type or capitalization props either.
 
 ## What to steal for your own app
